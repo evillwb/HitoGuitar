@@ -23,3 +23,5 @@ pwsh -NoProfile -File work/build.ps1
 ```
 
 After editing model.js, rerun the esbuild line at the end of setup.ps1 before bundling. The native check uses a separate hidden window and dummy responses, never live model calls. Inspect work/desktop-test.json, work/desktop-error.txt if present, and screenshots. A process exit alone is insufficient. Check the AI result, browser console failures, hand placement and video fixture. Update PROGRESS.md with tested behavior and remaining limitations. Never commit the validation EXE, recordings, user screenshots, downloaded SDK caches or profiles.
+
+The Library calls refresh3 in HitoGuitar.source.html with the current grip and upcoming attack. In model.js, pose resolves contacts, fretHand and pickingHand deform the meshes, and view selects the camera. Inspect guitar.png, follow.png, picking.png and strum.png in work after a native check. The strum probe overrides the visual frame only. The preceding pluck cue remains in the UI for that synthetic test.

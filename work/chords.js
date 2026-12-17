@@ -38,6 +38,11 @@ function heldCourseNotes(u,i,current){
  const extra=shapeNotes(shapeAt(u,i)).filter(n=>n.f&&!current.some(c=>c.s===n.s||courseDigit(c,i,u)===n.digit));
  return [...current,...extra]
 }
+// A barre cannot cross an open string or one sounding a lower fret.
+function canPress(group,n,digit){
+ const same=group.filter(v=>v.f&&v.digit===digit);
+ return same.every(v=>v.f===n.f&&!group.some(y=>y.s>Math.min(n.s,v.s)&&y.s<Math.max(n.s,v.s)&&y.f<n.f))
+}
 // Derive a consistent position for an imported phrase. Preserve authored fingers.
 function scoreFingers(events){
  return events.map((e,i)=>{
@@ -49,14 +54,15 @@ function scoreFingers(events){
     low=Math.min(low,n.fret);high=Math.max(high,n.fret)
    }
   }
-  const base=high<=4?1:low,used=new Map();
+  const base=high<=4?1:low;
   const notes=e.notes.map(n=>studioNote(n,e));
-  notes.forEach((n,k)=>{if(n.f&&e.notes[k].finger)used.set(n.digit,n.f)});
+  notes.forEach((n,k)=>{if(e.notes[k].pick)n.pick=e.notes[k].pick});
+  const assigned=notes.filter((n,k)=>!n.f||e.notes[k].finger);
   for(let n of notes.filter((n,k)=>n.f&&!e.notes[k].finger).sort((a,b)=>a.f-b.f||b.s-a.s)){
    let want=Math.min(4,n.f-base+1);
-   const options=[1,2,3,4].filter(d=>!used.has(d)||used.get(d)===n.f);
+   const options=[1,2,3,4].filter(d=>canPress(assigned,n,d));
    n.digit=options.sort((a,b)=>Math.abs(a-want)-Math.abs(b-want))[0]||want;
-   used.set(n.digit,n.f)
+   assigned.push(n)
   }
   return notes
  })

@@ -6,6 +6,10 @@ Practice guitar on Windows or open the standalone HTML in a modern browser. Star
 - [Browser edition](outputs/HitoGuitar.html) runs locally after download. Download the raw file, then open it in your browser.
 - [Development and handoff](AGENTS.md) covers the source layout, rebuild and tests. [Progress](PROGRESS.md) tracks outstanding work.
 
+### Watch both hands
+
+Open **3D guitar** or select a score in **Library**. Try **Follow frets** for the left hand or **Picking** for the right. Slow down playback and step through the tab. Toggle **Hands** for an unobstructed neck and **Wireframe** to inspect the geometry. Drag to rotate, scroll to zoom, Shift-drag to pan, or double-click to reset. Hand positions are estimated from the tab and may overlap on difficult shapes.
+
 ### Optional AI on Windows
 
 Choose **Library → AI transcription** for a clip or **AI corrections** in an open score. Select a provider, enter your own key in the Windows dialog and check the selection before sending. OpenAI uses GPT-6.3 Astra. Try Medium for clean single notes and High for difficult voicings. Gemini and OpenRouter use their own model IDs. Choose an audio-capable model for recordings. Account access and charges depend on the provider.

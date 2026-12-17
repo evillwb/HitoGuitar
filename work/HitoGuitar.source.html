@@ -377,7 +377,8 @@ try{if(localStorage.takeOneTheme!=='light')document.documentElement.classList.ad
 <button id="attach" class="push">Attach media</button><input type="file" id="mediaPick" hidden accept="audio/*,video/*"><button id="aiFix">AI corrections</button><button id="editEvent">Edit tab</button><button id="exportLesson">Export</button><button class="solid" id="saveScore">Save copy</button></div>
 <div class="row" id="partButtons"></div>
 <div class="row views"><button id="modelView">3D guitar</button><button id="guitarView">Diagram</button><button id="handsView">Hand</button><button id="filmView">Video</button><div class="push row" id="videoControls" hidden><button id="sourceMode">Audio · Tab</button><button id="sync">Sync</button></div></div>
-<div id="viewer3" hidden><canvas id="guitar3" aria-label="3D guitar. Drag to rotate, wheel to zoom, shift and drag to pan."></canvas><div id="camTools" class="row"><button id="orbitReset">Reset</button><button id="straight">Front</button><button id="followFret">Follow frets</button><span class="push" id="modelPick"></span></div><small id="cameraHint">Drag to rotate　·　Scroll to zoom　·　Shift + drag to pan</small></div><canvas id="instrument" aria-label="Animated electric guitar with picking and fretting indicators"></canvas><div id="mediaRow"><div id="handSlot"></div><div id="videoSlot" hidden><video id="media" controls preload="metadata" playsinline></video></div></div>
+<div id="viewer3" hidden><canvas id="guitar3" aria-label="3D guitar. Drag to rotate, wheel to zoom, shift and drag to pan."></canvas>
+<div id="camTools" class="row"><button id="orbitReset">Reset</button><button id="straight">Front</button><button id="followFret">Follow frets</button><button id="pickView">Picking</button><button id="poseHands" class="on" aria-pressed="true">Hands</button><button id="wireView" aria-pressed="false">Wireframe</button><span class="push" id="modelPick"></span></div><small id="cameraHint">Drag to rotate　·　Scroll to zoom　·　Shift + drag to pan</small></div><canvas id="instrument" aria-label="Animated electric guitar with picking and fretting indicators"></canvas><div id="mediaRow"><div id="handSlot"></div><div id="videoSlot" hidden><video id="media" controls preload="metadata" playsinline></video></div></div>
 <div class="panel sheet"><div class="row sheetBar"><b id="chordNow"></b><small id="barNow"></small><div class="push row"><button id="labelType">Finger numbers</button><button id="held" class="on">Held frets</button><button id="fingerKey">Hand guide</button></div></div>
 <div class="withShape"><div class="shapeBox" role="img" id="scoreShape" hidden></div><div id="roll" tabindex="0" aria-label="Scrolling guitar tab, left or right to step"><div id="lanes"></div><div id="cursor"></div><div id="laneNames"></div></div></div>
 <div class="row trackLine"><small id="timeNow"></small><input type="range" id="scrub" min="0" step=".01" value="0" aria-label="Score position"><small id="timeEnd"></small></div>
@@ -2086,16 +2087,16 @@ function studioNote(n,e){
  const frets=e.notes.filter(y=>y.fret>0).map(y=>y.fret),home=Math.max(1,Math.min(...frets)-1);
  return {s:n.string-1,f:n.fret,type:/bend|^b$/.test(n.tech)?'u':/~|vib/.test(n.tech)?'v':'',digit:n.fret?(n.finger||Math.min(4,n.fret-home+1)):'O'}
 }
-function libGrip(){
+function libGrip(index=attack){
  if(!reading||!piece)return [];
- let s=piece.score.events,e=s[attack],result=libNotes[attack].slice();
+ let s=piece.score.events,e=s[index],result=libNotes[index].slice();
  if(!yes('held'))return result;
  let seen=new Set(result.map(n=>n.s));
- for(let offset=1;offset<10;offset++)for(let z of [attack-offset,attack+offset]){
+ for(let offset=1;offset<10;offset++)for(let z of [index-offset,index+offset]){
   let p=s[z];if(!p||p.bar!==e.bar||p.chord!==e.chord||!e.chord||Math.abs(p.time-e.time)>2.2)continue;
   for(let n of libNotes[z]){
    if(seen.has(n.s))continue;
-   seen.add(n.s);if(n.f&&result.every(y=>!y.f||Math.abs(y.f-n.f)<5)&&!result.some(y=>y.digit===n.digit&&y.f!==n.f))result.push(n)
+   seen.add(n.s);if(n.f&&result.every(y=>!y.f||Math.abs(y.f-n.f)<5)&&canPress(result,n,n.digit))result.push(n)
   }
  }
  return result
@@ -2280,11 +2281,25 @@ function paintInstrument(){
  cx.restore()
 }
 let guitar3D=null;
+function nearbyPosition(index){
+ for(let distance=1;distance<=8;distance++){
+  for(const i of [index-distance,index+distance]){
+   if(libNotes[i]?.some(n=>n.f))return libNotes[i]
+  }
+ }
+ return []
+}
 function refresh3(){
  if(!guitar3D||videoLayout!=='3d'||!reading)return;
  const e=piece.score.events[attack];
- $('modelPick').textContent=[e.chord,$('pickCue').textContent].filter(Boolean).join('  ·  ');
- guitar3D.update({notes:libNotes[attack],next:libNotes[attack+1]||[],hold:libGrip(),t:Math.max(0,playTime-e.time),frets:numberFrets,capo:piece.score.capo,up:e.attack==='up'})
+ const beyond=libNotes[attack].some(n=>n.f+piece.score.capo>24);
+ $('modelPick').textContent=beyond?'Beyond fret 24 · See tab':[e.chord,$('pickCue').textContent].filter(Boolean).join('  ·  ');
+ const next=piece.score.events[attack+1],end=next?.time??piece.score.duration;
+ const hold=libGrip(),future=next?libGrip(attack+1):[];
+ guitar3D.update({notes:libNotes[attack],next:libNotes[attack+1]||[],hold,future,playing,
+  anchor:hold.some(n=>n.f)?null:nearbyPosition(attack),futureAnchor:future.some(n=>n.f)?null:nearbyPosition(attack+1),
+  nextUp:next?.attack==='up',nextPluck:next?.attack==='pluck',
+  interval:Math.max(.01,end-e.time),remaining:end-playTime,t:Math.max(0,playTime-e.time),frets:numberFrets,capo:piece.score.capo,up:e.attack==='up',pluck:e.attack==='pluck'})
 }
 function scene(kind){
  $('viewer3').hidden=kind!=='3d';
@@ -2305,6 +2320,9 @@ $('modelView').onclick=()=>scene('3d');
 $('orbitReset').onclick=()=>guitar3D?.view('reset');
 $('straight').onclick=()=>guitar3D?.view('front');
 $('followFret').onclick=()=>guitar3D?.view('follow');
+$('pickView').onclick=()=>guitar3D?.view('picking');
+$('poseHands').onclick=()=>{toggle('poseHands',!yes('poseHands'));guitar3D?.hands(yes('poseHands'))};
+$('wireView').onclick=()=>{toggle('wireView',!yes('wireView'));guitar3D?.wire(yes('wireView'))};
 $('guitarView').onclick=()=>scene('guitar');$('handsView').onclick=()=>scene('hand');$('filmView').onclick=()=>scene('video');
 $('go').onclick=()=>playing?pauseScore():playScore();
 $('before').onclick=()=>stepScore(attack-1);$('after').onclick=()=>stepScore(attack+1);

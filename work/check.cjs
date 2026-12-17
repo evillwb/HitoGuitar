@@ -13,6 +13,14 @@ eval(fs.readFileSync('outputs/HitoGuitar.html','utf8').split('<script>')[1].spli
 eval(script+`
 assert.equal($('themeLabel').textContent,'Dark');$('theme').onclick();assert.equal(localStorage.takeOneTheme,'light');$('theme').onclick();assert.equal(localStorage.takeOneTheme,'dark');console.log('theme switching passed');
 setup();$('guide').classList.add('on');$('loop').classList.add('on');
+const testChord=frets=>scoreFingers([{bar:1,notes:frets.map((fret,i)=>({string:i+1,fret,tech:''}))}])[0];
+const split=testChord([3,0,3]),barre=testChord([3,5,3]);
+assert.notEqual(split[0].digit,split[2].digit);
+assert.equal(barre[0].digit,barre[2].digit);
+libNotes=[testChord([12]),testChord([0]),testChord([11])];
+assert.equal(nearbyPosition(1)[0].f,12);
+libNotes=[];
+console.log('Barre, open-string separation and 3D camera anchor passed');
 for(let i=0;i<lessons.length;i++){loadLesson(i);assert.equal(steps.length,16);for(let j=0;j<16;j++){mark(j);for(let n of steps[j]){assert(n.s>=0&&n.s<=5&&n.f>=0&&n.f<=12);assert(finger(n,j))}sound(j,.01)}
  for(let k=0;k<3;k++)$('rep').onclick();assert.equal(save[i].reps,3)
 }

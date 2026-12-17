@@ -13,3 +13,8 @@
 .aiForm pre{max-height:180px;overflow:auto}.aiForm .row{margin:0}
 #aiState{font-size:13px;color:var(--softink)}
 @media(max-width:580px){.aiGrid{grid-template-columns:1fr}}
+#studio #camTools button.on{background:#ffbf89;color:#291e20;border-color:#ffcaa1}
+#camTools{flex-wrap:wrap}
+#modelPick{background:#191824d9;padding:4px 8px;border-radius:7px}
+#viewer3{background:radial-gradient(ellipse at 48% 48%,#343341,#1a1922 70%,#13131b)}
+@media(max-width:640px){#studio #camTools button{font-size:10px;padding:4px 6px}#modelPick{position:absolute;top:194px;right:4px}#cameraHint{display:none}}

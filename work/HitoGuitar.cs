@@ -132,7 +132,7 @@ sealed partial class Studio:Form{
                     var info=await web.ExecuteScriptAsync("[document.title, document.querySelectorAll('.item').length,document.getElementById('title').textContent]");
                     File.WriteAllText("work/desktop-test.json",info);
                     using(var image=File.Create("work/window.png"))await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image);
-                    foreach(string key in new[]{"practice","songs","rhythm","editor","quiz","report","light","credits","finalcheck","library","guitar","follow","hands","edit","scoreproof","video","syncproof","gpcheck","aitest","airun","airesult"}){
+                    foreach(string key in new[]{"practice","songs","rhythm","editor","quiz","report","light","credits","finalcheck","library","guitar","follow","picking","strum","hands","edit","scoreproof","video","syncproof","gpcheck","aitest","airun","airesult"}){
                         string expr=File.ReadAllText("work/"+key+".js");
                         if(key=="gpcheck")expr=expr.Replace("GP_DATA",Convert.ToBase64String(File.ReadAllBytes("work/open.gp")));
                         var result=await web.ExecuteScriptAsync("(()=>{try{"+expr+";return 'OK'}catch(e){return e.stack}})()");
