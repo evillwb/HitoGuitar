@@ -1,0 +1,1 @@
+$('editChord').value='Am7';$('applyEdit').click();let change=piece.score.events[3].chord;$('undoScore').click();let back=piece.score.events[3].chord;$('redoScore').click();let after=piece.score.events[3].chord;$('undoScore').click();dirty=false;openScore(originals[1]);$('slowCue').click();return [change,back,after,$('rate').value,playing,loopIn,loopOut]

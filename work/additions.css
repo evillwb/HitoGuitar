@@ -1,0 +1,15 @@
+.withShape{display:flex;align-items:stretch}
+.withShape>.tab,.withShape>#roll{flex:1;min-width:0}
+.shapeBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:152px;border-right:1px solid var(--edge);background:var(--rail);color:var(--softink);padding:6px}
+.shapeBox strong{font-size:18px;line-height:1.15}
+.shapeBox svg{width:132px;max-width:100%;display:block}
+@media(max-width:690px){.withShape{flex-direction:column}.shapeBox{flex-direction:row;gap:14px;width:100%;border-right:0;border-bottom:1px solid var(--edge)}.shapeBox svg{width:100px}.withShape>#roll{flex:none}}
+@media(max-width:1160px){.bar{height:auto;padding-block:8px}}
+.aiForm{display:grid;gap:14px}.aiGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aiForm label{display:grid;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+.aiForm :is(select,input,textarea){min-width:0;width:100%;font:inherit;padding:10px;border:1px solid var(--edge);border-radius:9px;background:var(--card);color:var(--ink)}
+.aiForm textarea{resize:vertical;min-height:64px;cursor:text}
+.aiForm :is(.aiInfo,pre){padding:12px 15px;border-radius:10px;background:var(--subtle);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:0}
+.aiForm pre{max-height:180px;overflow:auto}.aiForm .row{margin:0}
+#aiState{font-size:13px;color:var(--softink)}
+@media(max-width:580px){.aiGrid{grid-template-columns:1fr}}

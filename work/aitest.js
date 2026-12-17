@@ -1,0 +1,2 @@
+$('aiFix').click();
+$('aiKey').click();
