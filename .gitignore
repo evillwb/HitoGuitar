@@ -19,3 +19,15 @@ work/scene.min.js
 outputs/*
 !outputs/HitoGuitar.html
 !outputs/HitoGuitar.exe
+
+!outputs/HitoGuitar-Setup.msi
+
+!work/lessons.json
+!work/lesson[0-3].webm
+!work/installer.ps1
+!work/render_lessons.py
+!work/neural/
+work/neural/*
+!work/neural/worker.js
+!work/neural/package.json
+!work/neural/package-lock.json

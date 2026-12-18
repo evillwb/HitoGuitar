@@ -93,6 +93,7 @@ sealed partial class Studio {
                 if(req.RequestUri.Host!=host||!payload.Contains(q.model)&&!gem||payload.Contains(keys[q.provider])||
                     audio&&!payload.Contains(astra?"audio_url":gem?"inlineData":"input_audio"))throw new ArgumentException();
                 string sample="{\"events\":[{\"time\":0,\"duration\":0.5,\"bar\":1,\"notes\":[{\"string\":2,\"fret\":1,\"finger\":1}]}],\"summary\":\"Test draft\"}";
+                if(q.prompt.StartsWith("Estimate the guitar tone"))sample="{\"values\":[20,30,10,47,54,51,11,26],\"summary\":\"Mock tone\"}";
                 object fixture;
                 if(astra)fixture=new{output=new[]{new{content=new[]{new{type="output_text",text=sample}}}}};
                 else if(gem)fixture=new{candidates=new[]{new{content=new{parts=new[]{new{text=sample}}}}}};

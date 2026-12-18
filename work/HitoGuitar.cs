@@ -9,7 +9,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("HitoGuitar")]
 [assembly:AssemblyProduct("HitoGuitar")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("2.0.0.0")]
 [assembly:AssemblyDescription("HitoGuitar offline guitar lessons and song practice")]
 static class Program {
     public static Assembly App = Assembly.GetExecutingAssembly();
@@ -91,7 +91,7 @@ sealed partial class Studio:Form{
                     if(split<10||split>240)return;
                     string name=Path.GetFileName(message.Substring(9,split-9));
                     string ext=Path.GetExtension(name).ToLowerInvariant();
-                    if(!Array.Exists(new[]{".json",".txt",".glesson",".wav",".webm",".m4a",".ogg"},x=>x==ext))return;
+                    if(!Array.Exists(new[]{".json",".txt",".glesson",".wav",".webm",".m4a",".ogg",".mid",".musicxml"},x=>x==ext))return;
                     foreach(char c in Path.GetInvalidFileNameChars())name=name.Replace(c,'_');
                     var data=Convert.FromBase64String(message.Substring(split+1));
 #if CHECK
@@ -115,12 +115,13 @@ sealed partial class Studio:Form{
             web.WebResourceRequested+=(s,e)=>{
                 if(e.Request.Uri.StartsWith("blob:"+Home,StringComparison.Ordinal))return;
                 bool home=e.Request.Uri==Home;
-                e.Response=env.CreateWebResourceResponse(new MemoryStream(home?Program.Data("App.html"):new byte[0]),home?200:404,home?"OK":"Not Found","Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src data:; base-uri 'none'; frame-ancestors 'none'");
+                e.Response=env.CreateWebResourceResponse(new MemoryStream(home?Program.Data("App.html"):new byte[0]),home?200:404,home?"OK":"Not Found","Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; media-src blob:; img-src data:; base-uri 'none'; frame-ancestors 'none'");
             };
             web.PermissionRequested+=(s,e)=>{
-                if(e.PermissionKind!=CoreWebView2PermissionKind.Microphone||!e.Uri.StartsWith(Home,StringComparison.Ordinal)){e.State=CoreWebView2PermissionState.Deny;return;}
+                bool camera=e.PermissionKind==CoreWebView2PermissionKind.Camera;
+                if((!camera&&e.PermissionKind!=CoreWebView2PermissionKind.Microphone)||!e.Uri.StartsWith(Home,StringComparison.Ordinal)){e.State=CoreWebView2PermissionState.Deny;return;}
                 e.SavesInProfile=false;
-                e.State=MessageBox.Show(this,"Allow HitoGuitar to listen through your default microphone for this activity? Audio stays on this computer.","HitoGuitar • Microphone",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes?CoreWebView2PermissionState.Allow:CoreWebView2PermissionState.Deny;
+                e.State=MessageBox.Show(this,camera?"Allow the camera for local fret calibration? Frames stay on this computer.":"Allow HitoGuitar to listen through your default microphone for this activity? Audio stays on this computer.","HitoGuitar • "+(camera?"Camera":"Microphone"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes?CoreWebView2PermissionState.Allow:CoreWebView2PermissionState.Deny;
             };
 #if CHECK
             web.DownloadStarting+=(s,e)=>{
@@ -130,14 +131,70 @@ sealed partial class Studio:Form{
             web.NavigationCompleted+=async(s,e)=>{
                 try{
                     var info=await web.ExecuteScriptAsync("[document.title, document.querySelectorAll('.item').length,document.getElementById('title').textContent]");
+                    if(Environment.GetEnvironmentVariable("HITO_REVIEW")=="1"){
+                        var probe=File.ReadAllText("work/review-probe.js");
+                        var report=await web.ExecuteScriptAsync("(()=>{try{"+probe+"}catch(e){return e.stack}})()");
+                        File.WriteAllText("work/review-status.txt",report);
+                        await System.Threading.Tasks.Task.Delay(900);
+                        using(var shot=File.Create("work/solo.png"))await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,shot);
+                        await web.ExecuteScriptAsync("playScore()");
+                        await System.Threading.Tasks.Task.Delay(1600);
+                        File.AppendAllText("work/review-status.txt",await web.ExecuteScriptAsync("[playTime,playing,!!pedalGraph]"));
+                        await web.ExecuteScriptAsync("pauseScore();seekScore(6.45);if(!document.getElementById('effectRack').hidden)document.getElementById('rackToggle').click()");
+                        var zoom=view.ZoomFactor;
+                        foreach(double scale in new[]{1.25,2.6}){
+                            view.ZoomFactor=scale;
+                            await System.Threading.Tasks.Task.Delay(500);
+                            var bounds=await web.ExecuteScriptAsync("[innerWidth,document.body.scrollWidth,$('go').getBoundingClientRect().right,$('guitar3').clientWidth]");
+                            File.AppendAllText("work/review-status.txt","\nlayout "+bounds);
+                            using(var shot=File.Create(scale>2?"work/narrow.png":"work/scaled.png"))await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,shot);
+                        }
+                        view.ZoomFactor=zoom;
+                        foreach(string rate in new[]{".4","1"}){
+                            await web.ExecuteScriptAsync("pauseScore();$('rate').value='"+rate+"';seekScore(10);playScore()");
+                            await System.Threading.Tasks.Task.Delay(1000);
+                            File.AppendAllText("work/review-status.txt","\nspeed "+rate+" "+await web.ExecuteScriptAsync("[playTime,playing]"));
+                        }
+                        await web.ExecuteScriptAsync("pauseScore();endStage();tutorial(0);startStage();seekScore(1);concertSource(2);playScore()");
+                        await System.Threading.Tasks.Task.Delay(1300);
+                        File.AppendAllText("work/review-status.txt","\nmedia "+await web.ExecuteScriptAsync("[playing,playTime,panCompare,stereoBus.pan.value,mediaPan?.pan.value,!!pedalGraph]"));
+                        await web.ExecuteScriptAsync("pauseScore();concertSource(0)");
+                        if(Environment.GetEnvironmentVariable("HITO_AUDIO_CHECK")=="1"){
+                            string audio=Convert.ToBase64String(File.ReadAllBytes("work/solo-test.mp3"));
+                            await web.ExecuteScriptAsync("pauseScore();window.clipTest={};neuralDraft(new File([Uint8Array.from(atob('"+audio+"'),v=>v.charCodeAt(0))],'lead.mp3',{type:'audio/mpeg'}),139,true,n=>clipTest.progress=n,()=>true).then(({raw,x})=>{validateScore(x);window.clipDraft=x;clipTest={done:true,candidates:raw.length,events:x.score.events.length,phrases:x.score.sections.length,duration:x.score.duration}}).catch(e=>clipTest={done:true,error:e.stack})");
+                            for(int j=0;j<440;j++){
+                                if(await web.ExecuteScriptAsync("!!window.clipTest?.done")=="true")break;
+                                await System.Threading.Tasks.Task.Delay(250);
+                            }
+                            File.AppendAllText("work/review-status.txt","\n"+await web.ExecuteScriptAsync("clipTest"));
+                            var draft=await web.ExecuteScriptAsync("window.clipDraft");
+                            if(draft.StartsWith("{"))File.WriteAllText("work/neural/web-draft.json",draft);
+                        }
+                        Close();return;
+                    }
                     File.WriteAllText("work/desktop-test.json",info);
                     using(var image=File.Create("work/window.png"))await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image);
-                    foreach(string key in new[]{"practice","songs","rhythm","editor","quiz","report","light","credits","finalcheck","library","guitar","follow","picking","strum","hands","edit","scoreproof","video","syncproof","gpcheck","aitest","airun","airesult"}){
+                    foreach(string key in new[]{"practice","songs","rhythm","editor","quiz","report","light","credits","finalcheck","library","guitar","follow","picking","strum","hands","edit","scoreproof","video","syncproof","gpcheck","aitest","airun","airesult","settings","rack","drag","transport","tonecheck","tonereview","tour","voicing","scales","studycheck","draftcheck","draftproof","concertcheck"}){
+                        if(key=="drag"){
+                            await web.ExecuteScriptAsync("pauseScore();$('scrub').scrollIntoView({block:'center'});");
+                            foreach(var step in new[]{"mouseMoved","mousePressed","mouseMoved","mouseReleased"}){
+                                var point=await web.ExecuteScriptAsync("(()=>{let b=$('scrub').getBoundingClientRect();return {x:b.x+b.width*"+(step=="mouseMoved"||step=="mouseReleased"?".72":".24")+",y:b.y+b.height/2}})()");
+                                await web.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",point.TrimEnd('}')+",\"button\":\"left\",\"buttons\":"+(step=="mouseReleased"?"0":"1")+",\"type\":\""+step+"\"}");
+                            }
+                        }
                         string expr=File.ReadAllText("work/"+key+".js");
                         if(key=="gpcheck")expr=expr.Replace("GP_DATA",Convert.ToBase64String(File.ReadAllBytes("work/open.gp")));
                         var result=await web.ExecuteScriptAsync("(()=>{try{"+expr+";return 'OK'}catch(e){return e.stack}})()");
                         File.AppendAllText("work/desktop-test.json","\n"+key+" "+result);
-                        await System.Threading.Tasks.Task.Delay(key=="video"?1500:320);
+                        await System.Threading.Tasks.Task.Delay(key=="video"?1500:key=="draftcheck"||key=="tonecheck"?900:320);
+                        if(key=="concertcheck"){
+                            for(int j=0;j<120;j++){
+                                if(await web.ExecuteScriptAsync("!!window.concertResult?.done")=="true")break;
+                                await System.Threading.Tasks.Task.Delay(200);
+                            }
+                            var outcome=await web.ExecuteScriptAsync("window.concertResult");
+                            File.AppendAllText("work/desktop-test.json","\nconcert "+outcome);
+                        }
                         using(var shot=File.Create("work/"+key+".png"))await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,shot);
                     }
                 }catch(Exception err){Program.Fail(err);}

@@ -10,12 +10,16 @@ function closeAssistant(){
  const a=assistant;assistant=null;
  if(a?.busy)aiPost(a,'cancel')
 }
-function parseSuggestion(provider,raw,span){
+function parseSuggestion(provider,raw,span,tone=false){
  const reply=JSON.parse(raw);
  let text=provider==='OpenAI'?reply.output?.flatMap(item=>item.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join(''):
   provider==='Gemini'?reply.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text).join(''):reply.choices?.[0]?.message?.content;
  if(typeof text!=='string'||text.length>240000)throw Error();
  const result=JSON.parse(text.trim().replace(/^~~~(?:json)?\s*|\s*~~~$/gi,'').replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,''));
+ if(tone){
+  if(!Array.isArray(result.values)||result.values.length!==8||result.values.some(v=>!Number.isFinite(v)||v<0||v>100))throw Error();
+  return {values:result.values.map(Math.round),summary:String(result.summary||'Approximate starting point').slice(0,500)}
+ }
  if(!Array.isArray(result.events)||!result.events.length||result.events.length>256)throw Error();
  let previous=-1;
  const events=result.events.map(x=>{
@@ -71,6 +75,7 @@ function aiWindow(a){
  return {start,end,selection,withAudio,audioStart,audioEnd}
 }
 function aiPrompt(a){
+ if(a.tone)return 'Estimate the guitar tone from this audio. Return JSON only with {"values":[24,0,0,48,48,74,0,9],"summary":"short practical explanation, uncertainty and hardware suggestions"}. Replace the eight numbers with percentages 0 to 100 in this exact order: '+knobs.join(', ')+'. Bass, mids, treble are neutral at 50. Delay is dotted eighth mix. Do not claim exact gear. '+$('aiGuide').value.slice(0,500);
  const s=a.fix?piece.score:{tuning:['E','B','G','D','A','E'],capo:0};
  const existing=a.selection.map(e=>({time:+(e.time-a.start).toFixed(4),duration:e.duration,bar:e.bar,attack:e.attack,chord:e.chord,notes:e.notes.map(({string,fret,finger,tech})=>({string,fret,finger,tech}))}));
  return [
@@ -97,7 +102,12 @@ function aiDetails(a){
  }catch(e){$('aiInfo').textContent=e.message}
 }
 function aiReview(a,raw){
- const result=parseSuggestion(a.provider,raw,a.span),events=result.events;
+ const result=parseSuggestion(a.provider,raw,a.span,a.tone),events=result.events;
+ if(a.tone){
+  a.draft=result.values;$('aiSummary').textContent=result.summary;
+  $('aiPreview').textContent=knobs.map((k,i)=>k+'   '+rack.values[i]+'% → '+result.values[i]+'%').join('\n');
+  $('aiReview').hidden=false;$('aiState').textContent='Estimated settings. Review before applying.';return
+ }
  a.draft=a.fix?correctionDraft(piece,a.start,a.end,events):validateScore(standardScore('Guitar draft',events,a.span));
  if(!a.fix)a.draft.score.delay=a.start;
  const lines=(list,offset)=>list.map(e=>seconds(e.time-offset)+'  '+(e.chord||'')+'  '+e.notes.map(n=>'S'+n.string+' fret '+n.fret+(n.tech||'')+(n.finger?' ('+n.finger+')':'')).join(' + ')).join('\n');
@@ -115,11 +125,11 @@ if(aiBridge)aiBridge.addEventListener('message',ev=>{
  if(d.state==='error')$('aiState').textContent=d.reply;
  if(d.state==='done')try{aiReview(a,d.reply)}catch{a.draft=null;$('aiState').textContent='The response contained incomplete or invalid tab. Try a shorter passage.'}
 });
-function openAssistant(fix){
+function openAssistant(fix,tone=false){
  if(!aiBridge){
   popup('AI tools for Windows','<p>Open HitoGuitar.exe to use your own OpenAI, Gemini or OpenRouter key. The Windows app handles keys outside the browser.</p><p>For offline transcription use Library → Import files. Edit tab lets you correct the draft by hand.</p>');return
  }
- const a=assistant={fix,provider:aiProvider,ready:false};
+ const a=assistant={fix,tone,provider:aiProvider,ready:false};
  const source=fix&&sources.get(scoreSource);
  popup(fix?'Review a passage':'Transcribe a recording',`<div class="wideForm aiForm">
  <div id="aiFields" class="aiForm">
@@ -134,6 +144,7 @@ function openAssistant(fix){
  <div id="aiState" role="status"></div>
  <div class="row"><button class="solid" id="aiRun" disabled>${fix?'Send for review':'Send for transcription'}</button><button id="aiCancel" hidden>Cancel request</button></div>
  <div id="aiReview" hidden><p id="aiSummary"></p><pre id="aiPreview"></pre><div class="row"><button class="solid" id="aiApply">${fix?'Apply changes':'Open draft'}</button><button id="aiDiscard">Discard</button></div></div></div>`);
+ if(tone){$('heading').textContent='Match a reference tone';$('aiRun').textContent='Estimate tone';$('aiApply').textContent='Apply to rack';$('aiGuide').placeholder='Clean neo-soul, light compression…'}
  $('aiProvider').value=aiProvider;$('aiEffort').value=aiEffort;
  function select(){
   a.ready=false;a.provider=aiProvider=$('aiProvider').value;
@@ -175,7 +186,8 @@ function openAssistant(fix){
  $('aiApply').onclick=()=>{
   if(!a.draft||a.busy)return;
   $('modal').close();
-  if(fix){addHistory();piece=a.draft;playTime=a.start;changed();toast('Changes applied. Undo is available.')}
+  if(tone){applyTone(a.draft);toast('Tone applied to the tab guitar.')}
+  else if(fix){addHistory();piece=a.draft;playTime=a.start;changed();toast('Changes applied. Undo is available.')}
   else{openScore(a.draft);dirty=true;attachSource(a.file);rebuildPiece();toast('Check the draft and choose Save copy to keep it.')}
  };
  select()

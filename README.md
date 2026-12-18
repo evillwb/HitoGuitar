@@ -19,3 +19,9 @@ Only the selected provider receives a request. Sessions keep separate keys in ap
 ### Credits
 
 The application embeds third-party acknowledgements and licenses under How to play. The fingering planner adapts work from [Eran Shir’s GuitarLessons](https://github.com/eranshir/GuitarLessons). See the included LICENSE and NOTICE under work for that project. The 3D player uses Three.js. Guitar Pro import uses alphaTab.
+
+### Video to tab
+
+Open **Video to tab**, drop a local recording, choose Basic Pitch or Quick and select **Generate tab**. Preview or save the result, then choose **Play & edit** to check it against the recording. The offline engine uses audio only. Hammer-ons, pull-offs and bends are estimates. Open **Symbols** for the key.
+
+See [the review report](REVIEW.md) for video lessons, the effects rack, practice tools, settings and limitations.

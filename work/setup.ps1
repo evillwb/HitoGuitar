@@ -13,3 +13,8 @@ if(!(Test-Path work/wv/lib/net462/Microsoft.Web.WebView2.Core.dll)){
 }
 & node_modules/@esbuild/win32-x64/esbuild.exe work/model.js --bundle --minify --outfile=work/scene.min.js
 if($LASTEXITCODE){throw "Scene bundling failed"}
+
+npm ci --prefix work/neural --ignore-scripts
+if($LASTEXITCODE){throw "Neural dependencies failed"}
+& node_modules/@esbuild/win32-x64/esbuild.exe work/neural/worker.js --bundle --loader:.bin=binary --minify --outfile=work/neural/worker.min.js
+if($LASTEXITCODE){throw "Worker bundling failed"}

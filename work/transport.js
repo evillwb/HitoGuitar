@@ -1,0 +1,1 @@
+$('rackToggle').click();$('studyMode').click();playScore();$('scrub').value=7;$('scrub').dispatchEvent(new Event('input'));const during=[playTime,playing];$('scrub').dispatchEvent(new Event('change'));const after=[playTime,playing];pauseScore();$('ladder').click();nextLap();nextLap();nextLap();return [during,after,$('rate').value]

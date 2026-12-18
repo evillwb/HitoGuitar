@@ -1,1 +1,1 @@
-return [videoLayout,$('media').readyState,$('media').error?.message,numberFrets,$('filmView').disabled,document.body.scrollWidth]
+return [videoLayout,$('media').readyState,$('media').currentTime,$('media').error?.message,window.convertCheck]

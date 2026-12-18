@@ -313,7 +313,14 @@ body.focus #practice #songControls{margin-top:8px}
 .sheetBar,.trackLine{padding:8px 16px}#studio .sheetBar button{padding:5px 9px;font-size:12px}
 #studio .sheetBar button.on,#studio .control button.on{background:var(--selected);color:var(--softink)}
 #roll{height:172px;position:relative;overflow:hidden;background:var(--card);isolation:isolate}
-#lanes{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 23px,#949ac766 23px 24px);background-position:0 16px}
+#roll::before{content:"";position:absolute;inset:16px 0 0;background:repeating-linear-gradient(transparent 0 23px,#949ac788 23px 24px);pointer-events:none}
+#lanes{position:absolute;inset:0}
+#roll.digits .event:not(.now) span{color:#201731;background:#ccc2ff}
+#playerVolume{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+#playerVolume input{width:clamp(74px,9vw,124px);accent-color:#aa9dfc}
+#playerVolume output{min-width:4ch;font-size:12px}
+#studio #labelType.on{background:#ffb387;color:#301c13}
+#studio #digitMode.on{background:#ccc2ff;color:#201731}
 #laneNames{background:var(--card);position:absolute;inset:0 auto 0 0;display:grid;grid-template-rows:repeat(6,24px);padding:28px 10px 0;line-height:24px;font:bold 12px/24px Consolas,monospace;text-align:center;box-shadow:6px 0 12px #0b0d1b22}
 #cursor{position:absolute;top:0;bottom:0;left:30%;width:3px;border-radius:4px;background:#ffab76;pointer-events:none;box-shadow:0 0 17px #ff9a634f}
 #roll .event{position:absolute;top:0;height:100%;transform:translateX(-50%);padding:0;min-width:24px;background:transparent;border:none;border-radius:4px;z-index:1}
@@ -352,7 +359,7 @@ body.focus #practice #songControls{margin-top:8px}
 <script>
 try{if(localStorage.takeOneTheme!=='light')document.documentElement.classList.add('dark')}catch{document.documentElement.classList.add('dark')}
 </script>
-<header><div class="bar"><button class="brand" id="brandHome"><svg width="36" height="38" viewBox="0 0 38 38"><path d="M2 12C1 -1 37 -1 36 12Q34 27 19 36Q5 28 2 12" fill="#b9afff"/><path d="M13 10v13M25 10v13M13 16h12" stroke="#231c45" stroke-width="3" stroke-linecap="round"/></svg>HitoGuitar</button><div class="row"><button id="homeButton">My path</button><button id="library">Library</button><button id="open3D">3D guitar</button><button id="theory">Theory</button><button id="riff">My riff</button><button id="ear">Ear training</button><button id="tune">Tuner</button><button id="help">How to play</button><button id="theme" aria-label="Dark mode" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg><span id="themeLabel">Dark</span></button></div></div></header>
+<header><div class="bar"><button class="brand" id="brandHome"><svg width="36" height="38" viewBox="0 0 38 38"><path d="M2 12C1 -1 37 -1 36 12Q34 27 19 36Q5 28 2 12" fill="#b9afff"/><path d="M13 10v13M25 10v13M13 16h12" stroke="#231c45" stroke-width="3" stroke-linecap="round"/></svg>HitoGuitar</button><div class="row"><button id="homeButton">My path</button><button id="library">Library</button><button id="videoTab">Video to tab</button><button id="open3D">3D guitar</button><button id="theory">Theory</button><button id="riff">My riff</button><button id="ear">Ear training</button><button id="tune">Tuner</button><button id="help">Help</button><button id="settings">Settings</button><button id="theme" aria-label="Dark mode" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg><span id="themeLabel">Dark</span></button></div></div></header>
 <div id="home" hidden>
 <div class="homeTitle row"><div><div class="label">Your course</div><h1>My learning path</h1></div><div class="totalProgress"><small id="doneCount"></small><progress id="courseProgress" aria-label="Course completion"></progress></div></div>
 <div id="hero" class="row">
@@ -367,21 +374,41 @@ try{if(localStorage.takeOneTheme!=='light')document.documentElement.classList.ad
 <button id="backup" class="push">Save progress</button><button id="import">Import progress</button><input type="file" accept="application/json,.json" hidden id="restore"></footer>
 </div>
 <div id="studio" hidden>
-<div class="row headTools"><div class="modes"><button id="browse" class="on">Library</button><button id="theoryMode">Theory path</button></div><button class="push" id="aiStart">AI transcription</button><button id="newScore">New lesson</button><button id="openScores" class="solid">Import files</button><input type="file" hidden id="lessonFiles" multiple accept=".glesson,.glessons,.json,.gp,.gp3,.gp4,.gp5,.gpx,audio/*,video/*"></div>
+<div class="row headTools"><div class="modes"><button id="browse" class="on">Library</button><button id="convert">Video to tab</button><button id="theoryMode">Theory path</button></div><button class="push" id="aiStart">AI transcription</button><button id="newScore">New lesson</button><button id="openScores" class="solid">Import files</button><input type="file" hidden id="lessonFiles" multiple accept=".glesson,.glessons,.json,.gp,.gp3,.gp4,.gp5,.gpx,audio/*,video/*"></div>
+<!-- neural -->
+<!-- tutorials -->
+<section id="generator" hidden>
+<div class="row"><h1>Video to tab</h1><small class="push">Offline · Audio track only</small></div>
+<p>Drop a clip here or choose a file. An isolated guitar line works best. Drums and chords can cause extra notes.</p>
+<div class="panel clipPanel">
+<label>Video or audio · up to 120 MB<input type="file" accept="audio/*,video/*" id="clipIn"></label>
+<label>Transcription<select id="clipEngine"><option value="lead">Basic Pitch · standard</option><option value="flat">Basic Pitch · E♭</option><option value="quick">Quick · standard</option></select></label>
+<label>Tempo · BPM<input type="number" min="30" max="260" id="clipTempo" value="90"></label>
+<label class="row"><input type="checkbox" id="clipHints" checked> Suggest techniques</label>
+</div>
+<small>Basic Pitch supports up to 2 minutes and tracks pitch movement. Quick supports up to 15 minutes. Check inferred techniques by ear.</small>
+<div class="row"><button id="clipGo" class="solid">Generate tab</button><button id="clipCancel" hidden>Cancel</button><span id="clipState" role="status"></span></div>
+<div id="clipResult" hidden><div class="row"><h2>Draft</h2><button class="solid" id="clipReview">Play &amp; edit</button><button id="clipText">Save .txt</button><button id="clipSave">Save .glesson</button><button id="clipRaw">Raw predictions</button></div><pre id="clipPreview"></pre></div>
+</section>
 <div id="libIndex"><div class="row"><h1>Lesson library</h1><input type="search" class="push" id="findScore" placeholder="Search title or artist" aria-label="Search library"></div>
+<section id="filmShelf"><div class="row"><h2>Video lessons</h2><small>Offline · 60 BPM · 16 seconds each</small><button class="push" id="folderSelect">Import tab folder</button><input id="folderFiles" type="file" webkitdirectory multiple hidden></div><div id="films"></div></section>
 <p class="muted">Drop Guitar Pro, six-string .glesson files, audio or video here. Audio creates a single-note draft. To sync a recording to an existing tab, open that lesson and select Attach media.</p>
-<div id="jobs" role="status"></div><div id="shelf"></div><p class="muted">Scores stay in this app. Export your work as .glesson files to keep a backup. Local audio and video remain linked only during this session.</p></div>
-<div id="theoryPage" hidden><h1>Guitar theory, in order</h1><p class="muted">Play each idea before moving on. Use the examples to hear how the same notes serve different purposes.</p><div id="concepts"></div></div>
+<label class="row"><input type="checkbox" id="recoverQueue"> Keep pending imports on this device until completed or dismissed</label><div id="recoverList"></div><div id="jobs" role="status"></div><div id="shelf"></div><p class="muted">Scores stay in this app. Export your work as .glesson files to keep a backup. Media is session-only unless you choose Keep media offline on a saved lesson.</p></div>
+<div id="theoryPage" hidden><h1>Guitar theory, in order</h1><p class="muted">Play each idea before moving on. Use the examples to hear how the same notes serve different purposes.</p><div class="row"><button id="shapeLab" class="solid">Chord explorer</button><button id="scaleLab">Scale builder</button><button id="spectrum">Live spectrum</button></div><div id="concepts"></div></div>
 <div id="reader" hidden>
 <div class="row readerTitle"><div><div class="label" id="authorName"></div><h1 id="pieceTitle"></h1></div>
 <button id="attach" class="push">Attach media</button><input type="file" id="mediaPick" hidden accept="audio/*,video/*"><button id="aiFix">AI corrections</button><button id="editEvent">Edit tab</button><button id="exportLesson">Export</button><button class="solid" id="saveScore">Save copy</button></div>
 <div class="row" id="partButtons"></div>
 <div class="row views"><button id="modelView">3D guitar</button><button id="guitarView">Diagram</button><button id="handsView">Hand</button><button id="filmView">Video</button><div class="push row" id="videoControls" hidden><button id="sourceMode">Audio · Tab</button><button id="sync">Sync</button></div></div>
 <div id="viewer3" hidden><canvas id="guitar3" aria-label="3D guitar. Drag to rotate, wheel to zoom, shift and drag to pan."></canvas>
-<div id="camTools" class="row"><button id="orbitReset">Reset</button><button id="straight">Front</button><button id="followFret">Follow frets</button><button id="pickView">Picking</button><button id="poseHands" class="on" aria-pressed="true">Hands</button><button id="wireView" aria-pressed="false">Wireframe</button><span class="push" id="modelPick"></span></div><small id="cameraHint">Drag to rotate　·　Scroll to zoom　·　Shift + drag to pan</small></div><canvas id="instrument" aria-label="Animated electric guitar with picking and fretting indicators"></canvas><div id="mediaRow"><div id="handSlot"></div><div id="videoSlot" hidden><video id="media" controls preload="metadata" playsinline></video></div></div>
-<div class="panel sheet"><div class="row sheetBar"><b id="chordNow"></b><small id="barNow"></small><div class="push row"><button id="labelType">Finger numbers</button><button id="held" class="on">Held frets</button><button id="fingerKey">Hand guide</button></div></div>
-<div class="withShape"><div class="shapeBox" role="img" id="scoreShape" hidden></div><div id="roll" tabindex="0" aria-label="Scrolling guitar tab, left or right to step"><div id="lanes"></div><div id="cursor"></div><div id="laneNames"></div></div></div>
-<div class="row trackLine"><small id="timeNow"></small><input type="range" id="scrub" min="0" step=".01" value="0" aria-label="Score position"><small id="timeEnd"></small></div>
+<div id="camTools" class="row"><button id="orbitReset">Reset</button><button id="straight">Front</button><button id="followFret">Follow frets</button><button id="pickView">Picking</button><button id="director">Auto camera</button><button id="poseHands" class="on" aria-pressed="true">Hands</button><button id="wireView" aria-pressed="false">Wireframe</button><span class="push" id="modelPick"></span></div><small id="cameraHint">Drag to rotate　·　Scroll to zoom　·　Shift + drag to pan</small></div><canvas id="instrument" aria-label="Animated electric guitar with picking and fretting indicators"></canvas><div id="mediaRow"><div id="handSlot"></div><div id="videoSlot" hidden><video id="media" controls preload="metadata" playsinline></video></div></div>
+<div class="panel sheet"><div class="row sheetBar"><b id="chordNow"></b><small id="barNow"></small>
+<div id="playerVolume"><button id="silence" aria-label="Mute playback" title="Mute playback">Mute</button><input id="level" type="range" min="0" max="100" value="100" aria-label="Playback volume"><output id="levelValue" for="level">100%</output></div>
+<div class="push row"><button id="labelType" class="on" aria-pressed="true" title="Show fret numbers on the guitar and tab (F)">Fret numbers</button><button id="digitMode" aria-pressed="false" title="Show fingers on the guitar and tab (F). O means open, T means thumb.">Finger numbers</button><button id="held" class="on">Held frets</button><button id="fingerKey">Hand guide</button></div></div>
+<div class="withShape"><div class="shapeBox" role="img" id="scoreShape" hidden></div><div id="roll" tabindex="0" aria-label="Scrolling guitar tab, left or right to step"><div id="lanes"></div><div id="cursor"></div><i id="beatBall"></i><div id="laneNames"></div></div></div>
+<div class="row trackLine"><small id="timeNow"></small><div id="timeline"><canvas id="wave" width="1200" height="60"></canvas><input type="range" id="scrub" min="0" step=".01" value="0" aria-label="Score position"></div><small id="timeEnd"></small></div>
+<div class="row playerTools"><button id="studyMode">Practice tools</button><button id="rackToggle" aria-expanded="false">Tone studio</button><button id="symbolKey">Symbols</button><button id="paperTab">Text tab</button><button id="guideJump" class="on" aria-pressed="true">Beat guide</button><button id="widePlayer" class="push">Focus</button></div>
+<div id="practiceTools" hidden></div><div id="effectRack" hidden></div>
 <div class="control"><button id="before" aria-label="Previous attack">◀</button><button id="go" class="solid">▶ Play</button><button id="after" aria-label="Next attack">▶</button><button id="loopA">Set A</button><button id="loopB">Set B</button><button id="abLoop">↻ Loop</button><button id="slowCue">Cue · 60%</button><select id="rate" class="push" aria-label="Playback speed"><option value=".4">40%</option><option value=".5">50%</option><option value=".6">60%</option><option value=".75">75%</option><option value=".9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.25">125%</option></select></div>
 </div>
 <div class="box row"><div class="explain"><div class="label" id="tipTitle"></div><p id="tipText"></p></div><button id="undoScore">Undo</button><button id="redoScore">Redo</button><button id="metadata">Tuning & details</button></div>
@@ -400,8 +427,8 @@ try{if(localStorage.takeOneTheme!=='light')document.documentElement.classList.ad
 <div class="row"><select id="songSelect" aria-label="Select song"></select><small id="sectionInfo"></small><button id="playAll" class="solid push">▶ Play song</button></div><div id="parts"></div>
 </div><p id="hint"></p>
 <div class="panel">
-<div class="neck"><div class="row"><span id="viewTitle" class="label">Fretboard</span><button id="hand">3D hand</button><label id="angleWrap">Tilt <input id="angle" type="range" min="10" max="38" value="23"></label><span class="muted push" id="readout"></span></div>
-<canvas id="neck" aria-label="Playable guitar fretboard, high E on top. Click a fret to hear it."></canvas>
+<div class="neck"><div class="row"><span id="viewTitle" class="label">Fretboard</span><button id="courseToggle">3D guitar</button><button id="hand">3D hand</button><label id="angleWrap">Tilt <input id="angle" type="range" min="10" max="38" value="23"></label><span class="muted push" id="readout"></span></div>
+<canvas id="courseGuitar" hidden aria-label="Animated lesson guitar"></canvas><canvas id="neck" aria-label="Playable guitar fretboard, high E on top. Click a fret to hear it."></canvas>
 <div class="legend"><span><i class="dot"></i>Current</span><span><i class="dot b"></i>Next</span><span id="finger" class="push"></span><span id="pickCue"></span></div></div>
 <div class="withShape"><div class="shapeBox" role="img" id="practiceShape" hidden></div><div class="tab"><div class="row"><strong>Tab</strong><button class="navnote" id="prevNote" title="Previous attack (left arrow)" aria-label="Previous attack">‹</button><button class="navnote" id="nextNote" title="Next attack (right arrow)" aria-label="Next attack">›</button><span class="muted" id="line"></span><select id="bars" class="push" aria-label="Loop range"><option>Both bars</option><option>Bar 1</option><option>Bar 2</option></select></div><div id="grid"></div></div></div>
 <div class="control"><button id="play" class="solid">▶ Play</button><button id="loop" class="on">↻ Loop</button><button id="guide" class="on">Guitar</button><button id="band" class="on" hidden>Band</button><button id="click">Click</button><button id="lead">Count-in</button><div class="tempo push"><button id="slower" aria-label="5 BPM slower">−</button><input aria-label="Tempo" type="range" min="35" max="150" id="tempo"><button id="faster" aria-label="5 BPM faster">+</button><span id="bpm"></span></div></div>
@@ -1131,7 +1158,7 @@ function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(
 function persist(){try{localStorage.takeOneV1=JSON.stringify(save)}catch{toast('Progress is available for this visit only.')}}
 function parse(n){return {s:+n[0]-1,f:parseInt(n.slice(1)),type:n.slice(-1)}}
 function setup(){
- if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=.48;let lim=ctx.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=5;bus.connect(lim).connect(ctx.destination);rebuild()}
+ if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=.48;let lim=ctx.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=5;stereoBus=ctx.createStereoPanner?.()||ctx.createGain();master=ctx.createGain();master.gain.value=reading?level/100:1;bus.connect(stereoBus).connect(lim).connect(master).connect(ctx.destination);rebuild()}
  if(ctx.state==='suspended')ctx.resume();
 }
 function rebuild(){
@@ -1147,11 +1174,12 @@ function rebuild(){
 }
 // Plucked string with a fractional delay line, low-pass losses and a time-varying string period.
 function pluck(m,at,len=1,amp=.6,type='',direct=false,physical=null){
- const sr=ctx.sampleRate,f=hz(m),buf=ctx.createBuffer(1,Math.ceil(sr*len),sr),a=buf.getChannelData(0),d=sr/f,N=Math.ceil(d)+6,r=new Float32Array(N);
+ const audio=physical?.audio||ctx,sr=audio.sampleRate,f=hz(m),buf=audio.createBuffer(1,Math.ceil(sr*len),sr),a=buf.getChannelData(0),d=sr/f,N=Math.ceil(d*(physical?.curve?2:1))+6,r=new Float32Array(N);
  // Fractional position along the speaking length. Picking nearer the bridge accentuates upper partials.
  const pu=direct?0:Math.max(0,$('pickup').selectedIndex),positionScale=physical?2**(physical.f/12):1;
- const pickup=Math.min(.46,[.226,.145,.063][pu]*positionScale),pick=Math.min(.4,(.17+.012*(Math.random()-.5))*positionScale);
- const damping=physical?.muted?6.5:1.12, tap=Math.max(1,Math.round(d*pickup)),output=[.61,.72,.91][pu];
+ const powered=physical?.studio&&rack.enabled;
+ const pickup=Math.min(.46,(powered?(20+extraFx.pickup*1.5)/648:[.226,.145,.063][pu])*positionScale),pick=Math.min(.4,((powered?.07+extraFx.pick*.002:.17)+.012*(Math.random()-.5))*positionScale);
+ const damping=physical?.muted?6.5:powered?.45+.027*extraFx.damping:1.12, tap=Math.max(1,Math.round(d*pickup)),output=[.61,.72,.91][pu];
  let prev=0,avg=0,smooth=0;
  for(let j=0;j<N;j++){
   const phase=j/d%1;
@@ -1165,13 +1193,15 @@ function pluck(m,at,len=1,amp=.6,type='',direct=false,physical=null){
  let last=0;
  for(let i=0;i<a.length;i++){
  let t=i/sr,b=type==='u'?2*Math.min(1,Math.max(0,(t-.06)/.36)):type==='v'?.17*Math.sin(32*t)*Math.min(t*3,1):0;
- let read=(i%N+N-(d*2**(-b/12)-.5))%N,k=Math.floor(read),v=r[k]+(r[(k+1)%N]-r[k])*(read-k);
+ if(physical?.curve)b=curvePitch(physical.curve,t/len);
+ if(physical?.studio&&!physical.slide&&!(physical.whammy?barOn:bendsOn))b=0;
+ let read=((i%N+N-(d*2**(-b/12)-.5))%N+N)%N,k=Math.floor(read),v=r[k]+(r[(k+1)%N]-r[k])*(read-k);
  const signal=v-r[(k+tap)%N];
  r[i%N]=.4985*(prev+v);prev=v;
  const smoothing=physical?.muted?.15:[.32,.43,.6][pu];last+=smoothing*(signal-last);
  a[i]=last*amp*output*Math.min(1,i/(sr*.001),(a.length-i)/Math.min(sr*.06,a.length*.35))*Math.exp(-damping*t)
  }
- let node=ctx.createBufferSource();node.buffer=buf;node.connect(direct?bus:fx.src);node.start(at);active.push(node);node.onended=()=>{active=active.filter(x=>x!==node)}
+ let node=audio.createBufferSource();node.buffer=buf;node.connect(physical?.target||(physical?.studio&&rack.enabled?pedalInput():direct?bus:fx.src));node.start(at);if(physical?.target)return;active.push(node);node.onended=()=>{active=active.filter(x=>x!==node)}
 }
 function tick(at,strong){let s=ctx.createOscillator(),g=ctx.createGain();s.frequency.value=strong?1420:930;g.gain.setValueAtTime(.21,at);g.gain.exponentialRampToValueAtTime(.0001,at+.043);s.connect(g).connect(bus);s.start(at);s.stop(at+.05);active.push(s);s.onended=()=>active=active.filter(x=>x!==s)}
 function range(){let k=$('bars').selectedIndex;return [k===2?8:0,k===1?8:16]}
@@ -1215,7 +1245,7 @@ function sound(i,at,section=id){
 function stop(){
  if(drill)endDrill();
  whole=null;$('playAll').textContent='▶ Play song';
- run=false;clearInterval(clock);queue=[];active.forEach(x=>{try{x.stop()}catch{}});if(fx)rebuild();$('play').textContent='▶ Play';$('readout').textContent='';if(!reading)mark(pos);else if(piece&&libNotes[attack])paintScore(true)
+ run=false;clearInterval(clock);queue=[];active.forEach(x=>{try{x.stop()}catch{}});if(fx)rebuild();clearPedals();$('play').textContent='▶ Play';$('readout').textContent='';if(!reading)mark(pos);else if(piece&&libNotes[attack])paintScore(true)
 }
 function schedule(){
  const [lo,hi]=whole?[0,whole.parts.length*16]:range(),dt=30/+$('tempo').value;
@@ -1255,7 +1285,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('practice').hidd
 function renderTab(){
  let [l,h]=range();$('grid').innerHTML='<div class="names"><i></i>'+names.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  steps.forEach((c,i)=>{
- let b=document.createElement('button');b.className='step'+(i<l||i>=h?' dim':'');b.id='s'+i;b.setAttribute('aria-label','Bar '+(1+(i>>3))+' step '+(1+i%8)+' '+c.map(n=>names[n.s]+n.f).join(' '));b.innerHTML='<i>'+(i%2?'&':i%8/2+1)+'</i>'+names.map((_,s)=>{let n=c.find(x=>x.s===s);return '<span>'+(n?'<b>'+n.f+(n.type==='u'?'↑':n.type==='v'?'~':'')+'</b>':'')+'</span>'}).join('');b.onclick=()=>{setup();stop();mark(i,true);sound(i,ctx.currentTime+.01)};$('grid').append(b)})
+ let b=document.createElement('button');b.className='step'+(i<l||i>=h?' dim':'');b.id='s'+i;b.setAttribute('aria-label','Bar '+(1+(i>>3))+' step '+(1+i%8)+' '+c.map(n=>names[n.s]+n.f).join(' '));b.innerHTML='<i>'+(i%2?'&':i%8/2+1)+'</i>'+names.map((_,s)=>{let n=c.find(x=>x.s===s);return '<span>'+(n?'<b>'+n.f+(n.type==='u'?'b':n.type==='v'?'~':'')+'</b>':'')+'</span>'}).join('');b.onclick=()=>{setup();stop();mark(i,true);sound(i,ctx.currentTime+.01)};$('grid').append(b)})
 }
 /* inject:chords */
 function finger(n,i){
@@ -1571,7 +1601,7 @@ document.addEventListener('keydown',e=>{
  if(!drill&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();moveAttack(e.key==='ArrowRight'?1:-1)}
 });
 function draw(){
- cancelAnimationFrame(raf);const w=canvas.clientWidth,h=canvas.clientHeight,r=devicePixelRatio;
+ cancelAnimationFrame(raf);if(courseView())return;const w=canvas.clientWidth,h=canvas.clientHeight,r=devicePixelRatio;
  if(!w||!h)return;
  if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
@@ -1612,7 +1642,11 @@ async function input(prepared=false){
  catch{if(task===session){let msg='Microphone unavailable. Allow microphone access in your browser and Windows, or use the reference notes.';if($('modal').open&&$('pitch'))$('pitch').textContent='Mic off',$('status').textContent=msg;else toast(msg)}return false}
 }
 function popup(h,html){if(reading&&playing)pauseScore();stop();release();$('heading').textContent=h;$('body').innerHTML=html;$('modal').showModal()}
-$('close').onclick=()=>$('modal').close();$('modal').onclose=()=>{closeAssistant();haltBeat();release();stop();$('body').replaceChildren()};
+$('close').onclick=()=>$('modal').close();$('modal').onclose=()=>{
+ // An earlier dialog's queued close event must never erase a newly opened panel.
+ if($('modal').open){if(!$('aiFields'))closeAssistant();return}
+ closeAssistant();haltBeat();release();stop();$('body').replaceChildren()
+};
 $('help').onclick=()=>popup('How to practice','<p>Open 3D guitar from any lesson to see it on the whole instrument. Drag to rotate, scroll to zoom and double-click to reset. Follow frets zooms toward the active notes. Try Library to load your own recording, Guitar Pro files or portable .glesson scores.</p><p>Choose Songs for three original 12-bar arrangements. Play song runs from intro to ending once. Play repeats the selected section when Loop is on. Switch off Guitar to play with just bass and drums, or Band to isolate the guitar. Save tab downloads the full arrangement or the current lesson.</p><p>Rhythm lab uses the attacks from the current section. To test just one bar, choose Bar 1 or Bar 2 first. You can tap the beat or play short muted notes into the mic. Device latency can shift your results.</p><p>Use standard tuning, low to high <b>E A D G B e</b>. The thin, high e is the top line. Read tab from left to right. A number is the fret, 0 means open, and stacked numbers sound together. Empty columns have no new attack.</p><p>The 3D hand shows a suggested fingering for the phrase. Adjust Tilt to see the contact points, or choose Full neck for all 12 frets. The little circle marked O means play the open string. On the neck, Lavender dots show the suggested fingers. O is open, 1 index, 2 middle, 3 ring, 4 little finger. A peach diamond previews the next attack. Press ← or → to step through the notes. Use F to toggle Focus, and Space to play or stop when a control is not selected. Click a fret to hear it and see its fret number. Click any tab column to inspect it.</p><p>Each column lasts half a beat. Select a bar, set the tempo, then press Play. Count-in adds four beats. For a self-test, switch on Click and turn off Guitar. A clean repeat is your own assessment.</p><p>Try the neck pickup for a round sound and the bridge pickup for sharper attacks. Pickup and tone controls affect the generated guide. These short studies are original exercises, not song transcriptions. Use mic waits for each pitch in the selected bars. Pick one note at a time, muting the others. Mute briefly between repeated notes. A correct pitch can come from more than one string. Fret quiz tests the exact string and fret with the answer hidden. Use 0–9 for the indicated string, then Q, W or E for frets 10, 11 or 12. Escape ends the drill. A bend is tested at the starting fret in the quiz and at both pitches with your mic. Your microphone runs only during pitch practice, tuning or recording. Opening a tool ends any active take. The coach counts a pitch mismatch after ten consecutive off-target readings. It measures pitch, not timing or finger placement. Reviews stay in this browser for the last 60 drills. Reset lesson clears its reviews and repeats. Practice runs locally. Optional AI requests send the material you select in the Windows app.</p><details><summary>HitoGuitar 1.0 · Licenses and credits</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">'+$('notices').innerHTML+'</pre></details>');
 $('ear').onclick=()=>{
  popup('Ear training','<p>Hear two notes rising from C. Sing the second, find it on your B string, then name the interval.</p><div class="row"><button class="solid" id="hear">▶ Hear again</button><button id="another">New pair</button></div><p id="answers" class="row"></p><p id="result" aria-live="polite"></p>');
@@ -1993,7 +2027,27 @@ $('rhythm').onclick=()=>{
 window.addEventListener('pagehide',()=>{haltBeat();release();stop()});
 
 // Offline library and timed score player
-let piece=null,reading=false,playing=false,attack=0,playTime=0,beginTime=0,nextIndex=0,studioTimer,loopIn=0,loopOut=0,recordingMode=false,numberFrets=false;
+let piece=null,reading=false,playing=false,attack=0,playTime=0,beginTime=0,nextIndex=0,studioTimer,loopIn=0,loopOut=0,recordingMode=false,numberFrets=true;
+let master,level=100,lastAudible=100;
+function setLevel(value){
+ level=Math.round(Math.max(0,Math.min(100,value)));
+ if(level)lastAudible=level;
+ if(backTrack)backTrack.volume=level*.0001*$('backGain').value;
+ $('level').value=level;$('levelValue').textContent=level+'%';
+ const btn=$('silence');btn.textContent=level?'Mute':'Unmute';
+ btn.title=btn.textContent+' playback';btn.setAttribute('aria-label',btn.title);
+ if(master)master.gain.setTargetAtTime(reading?level/100:1,ctx.currentTime,.008);
+ if(Math.abs($('media').volume-level/100)>.001)$('media').volume=level/100
+ if(recordingMode&&level&&$('media').muted)$('media').muted=false
+}
+$('level').oninput=e=>setLevel(+e.target.value);
+$('silence').onclick=()=>setLevel(level?0:lastAudible);
+$('media').onvolumechange=()=>{
+ const m=$('media');
+ if(!reading)return;
+ if(recordingMode&&m.muted&&level){setLevel(0);m.muted=false;return}
+ if(Math.round(m.volume*100)!==level)setLevel(m.volume*100)
+};
 const handBox=document.querySelector('.neck'),originalHolder=handBox?.parentNode;
 let savedScores=[],originals=[],sources=new Map(),undoStack=[],redoStack=[],pending=[],working=false,dirty=false,shelfReady=false,scoreSource=null,libNotes=[],lastPage=-1,videoLayout='guitar';
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -2038,7 +2092,7 @@ function courseScore(i){
    evs.push({time:(16*j+k)*dt,duration:(end-k)*dt*.98,notes,bar:j*2+1+(k>>3),chord,attack:[6,9].includes(u)||p?.si===0?'pluck':k%2?'up':'down'})
   })
  });
- let entry=standardScore(l[0],evs,16*indices.length*dt);entry.artist='HitoGuitar';entry.score.sections=sections;entry.score.tips=tips;return entry
+ let entry=standardScore(l[0],evs,16*indices.length*dt);entry.artist='HitoGuitar';entry.score.bpm=l[2];entry.score.sections=sections;entry.score.tips=tips;return entry
 }
 function saveShelf(){
  try{localStorage.hitoScores=JSON.stringify(savedScores);return true}catch{toast('Storage full. Export this tab before leaving.');return false}
@@ -2057,14 +2111,16 @@ function shelf(){
  }
  const search=$('findScore').value.toLowerCase();
  $('shelf').replaceChildren();
- let list=[...savedScores,...originals,...songs.map(s=>courseScore(s.first)),...order.map(courseScore)];
+ let list=[...savedScores,...originals,...styleStudies(),...songs.map(s=>courseScore(s.first)),...order.map(courseScore)];
  if(lessons[riffId])list.unshift(courseScore(riffId));
  list.filter(x=>(x.title+' '+x.artist).toLowerCase().includes(search)).forEach(x=>{
   const card=element('article','','unit'),row=element('div','','row');
   let saved=savedScores.includes(x);
   card.append(element('div',saved?'My library':x.artist||'Study','label'),element('h2',x.title),element('p',seconds(x.score.duration)+' · '+x.score.events.length+' attacks · '+x.score.sections.length+' sections'+(sources.has(x)?' · Media linked':'')));
   row.append(action('Open lesson',()=>openScore(x),'solid'));
-  if(saved)row.append(action('Remove',()=>{if(confirm('Remove this saved copy from the library?')){savedScores.splice(savedScores.indexOf(x),1);sources.delete(x);saveShelf();shelf()}}));
+  if(x.tone&&Object.hasOwn(presets,x.tone))row.append(action('Play with tone',()=>{openScore(x);if(scoreSource===x){startStage();applyTone(presets[x.tone],x.tone);playScore()}}));
+  if(saved)mediaActions(row,x);
+  if(saved)row.append(action('Remove',()=>{if(confirm('Remove this saved copy from the library?')){vault('delete',lessonKey(x)).catch(()=>{});savedScores.splice(savedScores.indexOf(x),1);sources.delete(x);saveShelf();shelf()}}));
   card.append(row);$('shelf').append(card)
  });
  if(!$('shelf').childElementCount)$('shelf').textContent='No matching lessons. Try another title or artist.'
@@ -2072,20 +2128,20 @@ function shelf(){
 function libExit(){
  if(!reading)return true;
  if(dirty&&!confirm('Leave this unsaved draft? Choose Cancel to return and save a copy.'))return false;
- pauseScore();reading=false;dirty=false;piece=null;handPose=null;
+ resetConcert();if(yes('widePlayer'))$('widePlayer').click();scrubbing=false;pauseScore();reading=false;setLevel(level);dirty=false;piece=null;handPose=null;
  let m=$('media');if(m.src){URL.revokeObjectURL(m.src);m.removeAttribute('src');m.load()}
  originalHolder.prepend(handBox);updateView();return true
 }
-function showLibrary(theory=false){
+function showLibrary(theory=false,generate=false){
  if(!libExit())return;stop();release();focusMode(false);
  $('home').hidden=$('practice').hidden=true;$('studio').hidden=false;
- $('reader').hidden=true;$('libIndex').hidden=theory;$('theoryPage').hidden=!theory;
- toggle('browse',!theory);toggle('theoryMode',theory);shelf();window.scrollTo(0,0)
+ $('reader').hidden=true;$('generator').hidden=!generate;toggle('convert',generate);$('libIndex').hidden=theory||generate;$('theoryPage').hidden=!theory;
+ showFilms();toggle('browse',!theory&&!generate);toggle('theoryMode',theory);shelf();window.scrollTo(0,0)
 }
 $('library').onclick=()=>showLibrary();$('browse').onclick=()=>showLibrary();$('theoryMode').onclick=()=>showLibrary(true);$('findScore').oninput=shelf;
 function studioNote(n,e){
  const frets=e.notes.filter(y=>y.fret>0).map(y=>y.fret),home=Math.max(1,Math.min(...frets)-1);
- return {s:n.string-1,f:n.fret,type:/bend|^b$/.test(n.tech)?'u':/~|vib/.test(n.tech)?'v':'',digit:n.fret?(n.finger||Math.min(4,n.fret-home+1)):'O'}
+ return {s:n.string-1,f:n.fret,type:/bend|^b$/.test(n.tech)?'u':/~|vib/.test(n.tech)?'v':'',digit:n.fret?(n.finger||Math.min(4,n.fret-home+1)):'O',slide:['/','\\'].includes(n.tech),tap:n.tech==='T',whammy:!!n.whammy,curve:validCurve(n.curve)?n.curve:null,duration:e.duration}
 }
 function libGrip(index=attack){
  if(!reading||!piece)return [];
@@ -2104,19 +2160,20 @@ function libGrip(index=attack){
 function openScore(x){
  validateScore(x);if(reading&&!libExit())return;
  piece=copy(x);scoreSource=x;reading=true;playing=false;dirty=false;attack=0;playTime=0;loopIn=0;loopOut=x.score.duration;undoStack=[];redoStack=[];recordingMode=false;
- $('rate').value='1';$('studio').hidden=false;$('reader').hidden=false;$('libIndex').hidden=$('theoryPage').hidden=true;
+ soloString=0;$('rate').value=prefs.rate;$('studio').hidden=false;$('reader').hidden=false;$('generator').hidden=$('libIndex').hidden=$('theoryPage').hidden=true;toggle('convert',false);
  $('handSlot').append(handBox);updateView();toggle('abLoop',false);
  $('videoSlot').hidden=true;videoLayout='3d';$('handSlot').hidden=false;
+ rebuildPiece();
  if(sources.has(x))attachSource(sources.get(x));
- rebuildPiece();seekScore(0);scene(videoLayout);window.scrollTo(0,0)
+ seekScore(0);scene(videoLayout);setCamera(prefs.camera);resetStudy();window.scrollTo(0,0)
 }
 function rebuildPiece(){
- const s=piece.score;libNotes=scoreFingers(s.events);
+ const s=piece.score;libNotes=scoreFingers(s.events);setLevel(level);drawWave();layoutRoll();
  $('pieceTitle').textContent=piece.title+(dirty?' •':'');$('authorName').textContent=(piece.artist||'My lesson')+' · '+s.tuning.join(' ')+' · Capo '+s.capo;
  $('scrub').max=s.duration;$('timeEnd').textContent=seconds(s.duration);
  $('partButtons').replaceChildren();
  s.sections.forEach((section,k)=>$('partButtons').append(action(section.name,()=>{
-   pauseScore();loopIn=section.time;loopOut=s.sections[k+1]?.time??s.duration;toggle('abLoop',true);seekScore(loopIn)
+   pauseScore();loopIn=section.time;loopOut=s.sections[k+1]?.time??s.duration;toggle('abLoop',true);loopLabels();seekScore(loopIn)
  })));
  $('laneNames').replaceChildren(...s.tuning.map(t=>element('div',t)));
  $('undoScore').disabled=!undoStack.length;$('redoScore').disabled=!redoStack.length;
@@ -2130,20 +2187,41 @@ function indexAt(time){
 function paintScore(force=false){
  if(!reading)return;
  const s=piece.score,i=indexAt(playTime),e=s.events[i],page=i>>4;
- const unit=132;
+ const unit=prefs.spacing;
  if(force||lastPage!==page){
   lastPage=page;$('lanes').replaceChildren();
   for(let k=Math.max(0,16*page-24);k<Math.min(s.events.length,16*page+48);k++){
    let n=s.events[k],el=action('',()=>stepScore(k));
-   el.id='event'+k;el.className='event';el.style.left='calc(30% + '+n.time*unit+'px)';
+   el.id='event'+k;el.className='event';el.style.left='calc(30% + '+rollPositions[k]+'px)';
    if(k===0||n.bar!==s.events[k-1].bar){el.classList.add('barStart');el.append(element('i',String(n.bar)+' '+(n.chord||'')))}
    el.title=seconds(n.time)+' · '+(n.chord||'');
-   n.notes.forEach(nt=>{const t=element('span',String(nt.fret)+(nt.tech||''));t.style.top=(40+(nt.string-1)*24)+'px';el.append(t)});
+   n.notes.forEach((nt,j)=>{
+    const d=libNotes[k][j].digit, digit=d===5?'T':d;
+    const t=element('span',tabCell(nt,numberFrets?nt.fret:digit));
+    t.onclick=ev=>{if(!stageInfo.hidden){ev.stopPropagation();selectFret(k,j)}};
+    t.title='String '+nt.string+' · '+(nt.fret?'Fret '+nt.fret+' · Finger '+digit:'Open')+' · '+techLabel(nt.tech);
+    if(validCurve(nt.curve)||nt.tech&&/bend|^b$|vib|~|[\\/]/i.test(nt.tech)){
+     const curve=element('canvas','');curve.width=240;curve.height=36;curve.className='techCurve';
+     curve.style.width=Math.max(12,Math.min(n.duration,(s.events[k+1]?.time??s.duration)-n.time)*unit-16)+'px';
+     const pen=curve.getContext('2d');pen.beginPath();
+     for(let z=0;z<=240;z++){
+      const u=z/240,dy=validCurve(nt.curve)?Math.min(1,Math.max(-.22,curvePitch(nt.curve,u)/2)):/bend|^b$/i.test(nt.tech)?Math.min(1,2*u):/vib|~/i.test(nt.tech)?.48+.21*Math.sin(25*u):nt.tech==='/'?u:1-u;
+      pen.lineTo(z,30-dy*24)
+     }
+     pen.strokeStyle='#de925d';pen.lineWidth=3;pen.stroke();t.append(curve)
+    }
+    t.style.top=(40+(nt.string-1)*24)+'px';el.append(t)
+   });
    $('lanes').append(el)
   }
   force=true
  }
- $('lanes').style.transform='translate3d('+(-playTime*unit)+'px,0,0)';$('scrub').value=playTime;$('timeNow').textContent=seconds(playTime);
+ const dx=rollX(playTime,i);
+ $('lanes').style.transform='translate3d('+(-dx)+'px,0,0)';
+ if(!scrubbing)$('scrub').value=playTime;
+ $('timeNow').textContent=seconds(playTime);
+ $('timeline').style.setProperty('--played',100*playTime/s.duration+'%');
+ beatGuide(e,s.events[i+1],unit,dx,i);
  if(force||attack!==i){
   attack=i;hit=performance.now();
   for(let el of $('lanes').children){let k=Number(el.id.slice(5));el.classList.toggle('now',i===k);el.classList.toggle('past',k<i)}
@@ -2160,7 +2238,8 @@ function paintScore(force=false){
   [...$('partButtons').children].forEach((el,k)=>el.classList.toggle('on',k===ci));
   draw()
  }
- if(videoLayout==='3d')refresh3();else paintInstrument()
+ if(videoLayout==='3d')refresh3();else paintInstrument();
+ if(!stageInfo.hidden)updateStage();else if(!$('effectRack').hidden)rigMeters()
 }
 function loopLabels(){$('loopA').textContent='A  '+seconds(loopIn);$('loopB').textContent='B  '+seconds(loopOut)}
 function mapped(t,reverse=false){
@@ -2176,23 +2255,29 @@ function mapped(t,reverse=false){
  return Math.max(0,val+(reverse?0:s.delay))
 }
 function pauseScore(){
- playing=false;clearInterval(studioTimer);$('go').textContent='▶ Play';$('media').pause();stop()
+ playing=false;playGeneration++;clearInterval(studioTimer);cancelAnimationFrame(studioFrame);$('go').textContent='▶ Play';backTrack?.pause();$('media').pause();stop()
 }
 function seekScore(t){
  playTime=Math.min(piece.score.duration,Math.max(0,t));
  if($('media').src&&Number.isFinite($('media').duration))$('media').currentTime=Math.min($('media').duration,mapped(playTime));
  paintScore(true)
 }
-function studioSound(i,time){
+function studioSound(i,time,render=null){
  let s=piece.score,e=s.events[i],rate=+$('rate').value;
  const ns=e.notes.slice().sort((a,b)=>e.attack==='up'?a.string-b.string:b.string-a.string);
  ns.forEach((n,k)=>{
+  if(render?.string&&render.string!==n.string)return;
+  if(!render&&soloString&&n.string!==soloString)return;
   const root=rootPitch(s.tuning[n.string-1],n.string-1)+s.capo+n.fret;
   const harmonic=/harm|^<>/.test(n.tech),mute=/^x$|mute/.test(n.tech);
-  const limit=yes('abLoop')?Math.max(.05,loopOut-e.time):6;
+  const limit=!render?.audio&&yes('abLoop')?Math.max(.05,loopOut-e.time):6;
   const duration=Math.min(6,limit,Math.max(.065,e.duration))/rate;
-  const legato=/h\/p|legato/.test(n.tech);
-  pluck(root+(harmonic?12:0),time+(e.attack==='pluck'?0:.012*k),mute?.082:duration,(legato?.43:.69)/Math.sqrt(ns.length),libNotes[i].find(x=>x.s===n.string-1)?.type,true,{f:n.fret,muted:mute})
+  const prior=s.events[i-1]?.notes.find(x=>x.string===n.string);
+  const legato=/^(h|p|h\/p|legato)$/.test(prior?.tech);
+  const note=libNotes[i].find(x=>x.s===n.string-1);
+  const destination=['/','\\'].includes(n.tech)?s.events[i+1]?.notes.find(x=>x.string===n.string):null;
+  const slide=destination?[[0,0],[.55,0],[1,Math.max(-12,Math.min(12,destination.fret-n.fret))]]:null;
+  pluck(root+(harmonic?12:0),time+(e.attack==='pluck'?0:.012*k),mute?.082:duration,(legato?.43:.69)/Math.sqrt(ns.length),note?.type,!rack.enabled,{f:n.fret,muted:mute,studio:true,curve:note?.curve||slide,slide:!!slide,whammy:n.whammy,...render})
  })
 }
 function stepScore(i){setup();pauseScore();attack=Math.max(0,Math.min(piece.score.events.length-1,i));seekScore(piece.score.events[attack].time);studioSound(attack,ctx.currentTime+.01)}
@@ -2200,26 +2285,37 @@ function playScore(){
  setup();pauseScore();
  const s=piece.score,rate=+$('rate').value,loop=yes('abLoop'),end=loop?loopOut:s.duration;
  if(playTime>=end-.005||loop&&playTime<loopIn)seekScore(loop?loopIn:0);
- const initial=playTime;beginTime=ctx.currentTime+.04;
+ const generation=playGeneration,initial=playTime;beginTime=ctx.currentTime+.04;
+ const beat=60/study.bpm;
+ let clickAt=Math.ceil((initial-.001)/beat);
  let ix=s.events.findIndex(e=>e.time>=initial-.001);if(ix<0)ix=s.events.length;
  const media=$('media'),useMedia=!!media.src;
- playing=true;$('go').textContent='Ⅱ Pause';
+ syncBacking(playTime,rate);playing=true;$('go').textContent='Ⅱ Pause';
  if(useMedia){
   media.muted=!recordingMode;media.currentTime=mapped(playTime);media.playbackRate=rate;
-  media.play().catch(()=>{if(playing&&recordingMode){pauseScore();toast('Could not play this recording. Try another media file.')}})
+  media.play().catch(()=>{if(generation===playGeneration&&playing&&recordingMode){pauseScore();toast('Could not play this recording. Try another media file.')}})
  }
- studioTimer=setInterval(()=>{
-  if(!reading||!playing)return;
+ function advance(){
+  if(!reading||!playing||generation!==playGeneration)return;
   playTime=useMedia&&recordingMode?mapped(media.currentTime,true):initial+Math.max(0,ctx.currentTime-beginTime)*rate;
+  if(backTrack&&!backTrack.paused&&!backTrack.seeking&&Math.abs(backTrack.currentTime-playTime)>.12)backTrack.currentTime=playTime;
   if(playTime>=end||useMedia&&recordingMode&&media.ended){
-   pauseScore();seekScore(loop?loopIn:0);if(loop)playScore();return
+   pauseScore();seekScore(loop?loopIn:0);if(loop){nextLap();playScore()}return
   }
-  if(useMedia&&!recordingMode&&Number.isFinite(media.duration)&&Math.abs(media.currentTime-mapped(playTime))>.2&&mapped(playTime)<media.duration)media.currentTime=mapped(playTime);
-  if(!recordingMode)while(ix<s.events.length&&s.events[ix].time<end&&s.events[ix].time<=playTime+.10*rate){
-    let at=beginTime+(s.events[ix].time-initial)/rate;if(at>ctx.currentTime-.09)studioSound(ix,Math.max(ctx.currentTime,at));ix++
+  if(useMedia&&!recordingMode&&!media.seeking&&Number.isFinite(media.duration)&&Math.abs(media.currentTime-mapped(playTime))>.1&&mapped(playTime)<media.duration)media.currentTime=mapped(playTime);
+  if(!recordingMode||panCompare)while(ix<s.events.length&&s.events[ix].time<end&&s.events[ix].time<=playTime+.10*rate){
+    let at=panCompare?ctx.currentTime+(mapped(s.events[ix].time)-media.currentTime)/rate:beginTime+(s.events[ix].time-initial)/rate;if(at>ctx.currentTime-.09)studioSound(ix,Math.max(ctx.currentTime,at));ix++
   }
-  paintScore()
- },16)
+  if(study.click)while(clickAt*beat<end&&clickAt*beat<=playTime+.1*rate){
+   if(clickAt*beat>=playTime-.07)tick(Math.max(ctx.currentTime,(useMedia&&recordingMode?ctx.currentTime+(clickAt*beat-playTime)/rate:beginTime+(clickAt*beat-initial)/rate)),clickAt%4===0);
+   clickAt++
+  }
+ }
+ function animate(){
+  if(generation!==playGeneration||!playing)return;
+  paintScore();studioFrame=requestAnimationFrame(animate)
+ }
+ studioTimer=setInterval(advance,14);advance();animate()
 }
 
 // A separate full-instrument view over the rolling tab.
@@ -2296,15 +2392,15 @@ function refresh3(){
  $('modelPick').textContent=beyond?'Beyond fret 24 · See tab':[e.chord,$('pickCue').textContent].filter(Boolean).join('  ·  ');
  const next=piece.score.events[attack+1],end=next?.time??piece.score.duration;
  const hold=libGrip(),future=next?libGrip(attack+1):[];
- guitar3D.update({notes:libNotes[attack],next:libNotes[attack+1]||[],hold,future,playing,
-  anchor:hold.some(n=>n.f)?null:nearbyPosition(attack),futureAnchor:future.some(n=>n.f)?null:nearbyPosition(attack+1),
+ guitar3D.update({notes:libNotes[attack],next:libNotes[attack+1]||[],hold,future,playing,guide:yes('guideJump'),reduced:prefs.reduced,time:playTime,
+  barOn,bendsOn,anchor:hold.some(n=>n.f)?null:nearbyPosition(attack),futureAnchor:future.some(n=>n.f)?null:nearbyPosition(attack+1),
   nextUp:next?.attack==='up',nextPluck:next?.attack==='pluck',
   interval:Math.max(.01,end-e.time),remaining:end-playTime,t:Math.max(0,playTime-e.time),frets:numberFrets,capo:piece.score.capo,up:e.attack==='up',pluck:e.attack==='pluck'})
 }
 function scene(kind){
  $('viewer3').hidden=kind!=='3d';
  if(kind==='3d'&&!guitar3D){
-  try{guitar3D=window.buildHitoGuitar($('guitar3'))}
+  try{guitar3D=window.buildHitoGuitar($('guitar3'));guitar3D.hands(yes('poseHands'))}
   catch(e){console.error(e);$('viewer3').hidden=true;kind='guitar';toast('WebGL unavailable. Showing the animated diagram.')}
  }
  videoLayout=kind;toggle('modelView',kind==='3d');
@@ -2326,7 +2422,6 @@ $('wireView').onclick=()=>{toggle('wireView',!yes('wireView'));guitar3D?.wire(ye
 $('guitarView').onclick=()=>scene('guitar');$('handsView').onclick=()=>scene('hand');$('filmView').onclick=()=>scene('video');
 $('go').onclick=()=>playing?pauseScore():playScore();
 $('before').onclick=()=>stepScore(attack-1);$('after').onclick=()=>stepScore(attack+1);
-$('scrub').oninput=()=>{pauseScore();seekScore(+$('scrub').value)};
 $('loopA').onclick=()=>{loopIn=piece.score.events[attack].time;if(loopOut<=loopIn)loopOut=piece.score.duration;loopLabels()};
 $('loopB').onclick=()=>{
  const s=piece.score,end=s.events[attack+1]?.time??s.duration;
@@ -2339,12 +2434,18 @@ $('slowCue').onclick=()=>{
  loopIn=events.find(x=>x.bar===bar).time;loopOut=events.find(x=>x.time>loopIn&&x.bar!==bar)?.time??piece.score.duration;
  $('rate').value='.6';toggle('abLoop',true);loopLabels();seekScore(loopIn);playScore()
 };
-$('rate').onchange=()=>{if(playing)playScore()};
+$('rate').onchange=()=>{if(playing)playScore();else updateRig()};
 $('held').onclick=()=>{toggle('held',!yes('held'));paintScore(true)};
-$('labelType').onclick=()=>{numberFrets=!numberFrets;$('labelType').textContent=numberFrets?'Fret numbers':'Finger numbers';paintScore(true)};
+function scoreLabels(frets){
+ numberFrets=frets;toggle('labelType',frets);toggle('digitMode',!frets);
+ $('roll').classList.toggle('digits',!frets);paintScore(true)
+}
+$('labelType').onclick=()=>scoreLabels(true);
+$('digitMode').onclick=()=>scoreLabels(false);
 document.addEventListener('keydown',e=>{
  if(!reading||$('modal').open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,video,textarea'))return;
- const key={' ':'go','arrowleft':'before','arrowright':'after',a:'loopA',b:'loopB',l:'abLoop',e:'editEvent',f:'labelType'}[e.key.toLowerCase()];
+ if(e.key==='Escape'&&yes('widePlayer')){$('widePlayer').click();return}
+ const key={' ':'go','arrowleft':'before','arrowright':'after',a:'loopA',b:'loopB',l:'abLoop',e:'editEvent',f:numberFrets?'digitMode':'labelType'}[e.key.toLowerCase()];
  if(key){e.preventDefault();if(!e.repeat||key==='before'||key==='after')$(key).click()}
 });
 window.addEventListener('resize',()=>{if(reading)paintScore(true)});
@@ -2365,11 +2466,11 @@ $('undoScore').onclick=()=>undoEdit(undoStack,redoStack);$('redoScore').onclick=
 function chosenOptions(arr,sel){return arr.map(v=>'<option '+(String(v)===String(sel)?'selected':'')+'>'+v+'</option>').join('')}
 $('editEvent').onclick=()=>{
  const evt=piece.score.events[attack],list=piece.score.events;
- learnerPopup('Edit attack','<div class="wideForm"><div class="row"><label>Start (s)<input id="editTime" type="number" min="0" step=".01"></label><label>Length (s)<input id="editLen" type="number" step=".01"></label><label>Bar<input id="editBar" type="number"></label><label>Chord<input id="editChord" maxlength="32" size="7"></label><label>Stroke<select id="editStroke">'+chosenOptions(['down','up','pluck','auto'],evt.attack||'auto')+'</select></label></div><div class="edRow"><small>S</small><small>Fret</small><small>Finger</small><small>Pick</small><small>Technique</small></div><div id="noteRows"></div><p><small>Leave unused frets blank. Open strings are 0. Finger 5 is thumb. Choose Insert to add an attack between this one and the next.</small></p><div class="row"><button id="removeEvent">Remove</button><button id="insertEvent">Insert after</button><button id="applyEdit" class="solid push">Apply edit</button></div></div>');
+ learnerPopup('Edit attack','<div class="wideForm"><div class="row"><label>Start (s)<input id="editTime" type="number" min="0" step=".01"></label><label>Length (s)<input id="editLen" type="number" step=".01"></label><label>Bar<input id="editBar" type="number"></label><label>Chord<input id="editChord" maxlength="32" size="7"></label><label>Stroke<select id="editStroke">'+chosenOptions(['down','up','pluck','auto'],evt.attack||'auto')+'</select></label></div><div class="edRow"><small>S</small><small>Fret</small><small>Finger</small><small>Pick</small><small>Technique</small></div><div id="noteRows"></div><p><small>Mark h, p or a slide on the starting note. Leave unused frets blank. Open strings are 0. Finger 5 is thumb. Choose Insert to add an attack between this one and the next.</small></p><div class="row"><button id="removeEvent">Remove</button><button id="insertEvent">Insert after</button><button id="applyEdit" class="solid push">Apply edit</button></div></div>');
  $('editTime').value=evt.time;$('editLen').value=evt.duration;$('editBar').value=evt.bar;$('editChord').value=evt.chord||'';
  for(let k=1;k<=6;k++){
   let n=evt.notes.find(n=>n.string===k),row=element('div','','edRow');
-  row.innerHTML='<b>'+k+'</b><input type="number" min="0" max="36" placeholder="—"><select>'+chosenOptions(['auto',0,1,2,3,4,5],n?.finger??'auto')+'</select><select>'+chosenOptions(['auto','p','i','m','a'],n?.pick||'auto')+'</select><select>'+chosenOptions(['plain','b','~','/','h/p','x','harm'],n?.tech||'plain')+'</select>';
+  row.innerHTML='<b>'+k+'</b><input type="number" min="0" max="36" placeholder="—"><select>'+chosenOptions(['auto',0,1,2,3,4,5],n?.finger??'auto')+'</select><select>'+chosenOptions(['auto','p','i','m','a'],n?.pick||'auto')+'</select><select>'+techOptions(n?.tech)+'</select>';
   row.children[1].value=n?.fret??'';$('noteRows').append(row)
  }
  function apply(kind){
@@ -2383,6 +2484,10 @@ $('editEvent').onclick=()=>{
    [...$('noteRows').children].forEach((r,k)=>{
     let [,f,d,p,t]=r.children;if(!f.value)return;
     let note={string:k+1,fret:+f.value,tech:t.value==='plain'?'':t.value};
+    const old=evt.notes.find(a=>a.string===k+1);
+    if(old&&kind==='apply'&&old.tech===note.tech&&validCurve(old.curve)){note.curve=copy(old.curve);if(old.whammy)note.whammy=true}
+    else if(note.tech==='r')note.curve=[[0,2],[.3,2],[1,0]];
+    else if(note.tech==='whammy'){note.curve=[[0,0],[.45,-3],[1,0]];note.whammy=true}
     if(d.value!=='auto')note.finger=+d.value;if(p.value!=='auto')note.pick=p.value;n.notes.push(note)
    });
    if(kind==='insert'){
@@ -2424,22 +2529,30 @@ $('newScore').onclick=()=>{
 function attachSource(file){
  const m=$('media');if(m.src)URL.revokeObjectURL(m.src);
  sources.set(scoreSource,file);
+ loadWave(file);
  m.src=URL.createObjectURL(file);m.muted=true;m.onloadedmetadata=()=>{if(reading)m.currentTime=Math.min(m.duration,mapped(playTime))};
  m.onerror=()=>toast('Unsupported recording format. Try MP4, WebM, MP3 or WAV.');
- recordingMode=false;$('sourceMode').textContent='Audio · Tab';scene(file.type.startsWith('video/')?'video':'3d')
+ setCompare(false);recordingMode=false;$('sourceMode').textContent='Audio · Tab';scene(file.type.startsWith('video/')?'video':'3d')
 }
 $('attach').onclick=()=>$('mediaPick').click();
 $('mediaPick').onchange=e=>{let f=e.target.files[0];if(!f)return;pauseScore();attachSource(f);e.target.value=''};
 $('sourceMode').onclick=()=>{
- let before=playing;pauseScore();recordingMode=!recordingMode;
+ let before=playing;pauseScore();setCompare(false);recordingMode=!recordingMode;
  $('sourceMode').textContent=recordingMode?'Audio · Recording':'Audio · Tab';$('media').muted=!recordingMode;
  if(before)playScore()
 };
 $('media').onplay=()=>{if(reading&&!playing){recordingMode=true;$('sourceMode').textContent='Audio · Recording';playTime=mapped($('media').currentTime,true);playScore()}};
 $('media').onpause=()=>{if(playing&&recordingMode&&!$('media').ended&&$('media').paused)pauseScore()};
+$('media').onseeked=()=>{
+ const m=$('media');
+ if(!reading||playing||scrubbing||!m.src||!Number.isFinite(m.duration))return;
+ if(Math.abs(Math.min(m.duration,mapped(playTime))-m.currentTime)>.035){
+  playTime=Math.min(piece.score.duration,mapped(m.currentTime,true));paintScore()
+ }
+};
 $('sync').onclick=()=>{
  const m=$('media'),s=piece.score,e=s.events[attack];pauseScore();
- learnerPopup('Match the recording','<p>Choose the recording time for the selected attack. Two matches compensate for drift. Delay shifts every match by a constant amount.</p><div class="row"><label>Tab '+seconds(e.time)+'</label><label>Media seconds <input type="number" id="matchTime" step=".001"></label><label>Delay in ms <input type="number" id="delayValue"></label></div><p id="anchors"></p><div class="row"><button id="clearSync">Reset</button><button id="delayOnly">Delay only</button><button id="addSync" class="solid">Save match</button></div>');
+ learnerPopup('Match the recording','<p>Choose the recording time for the selected attack. Two matches compensate for drift. Delay shifts every match by a constant amount.</p><div class="row"><label>Tab '+seconds(e.time)+'</label><label>Media seconds <input type="number" id="matchTime" step=".001"></label><label>Delay in ms <input type="number" id="delayValue"></label></div><p id="anchors"></p><div class="row"><button id="autoSync">Auto-align</button><button id="clearSync">Reset</button><button id="delayOnly">Delay only</button><button id="addSync" class="solid">Save match</button></div>');
  $('matchTime').value=m.currentTime.toFixed(3);$('delayValue').value=Math.round(s.delay*1000);
  $('anchors').textContent=s.sync.length?s.sync.map(q=>seconds(q[0])+' → '+seconds(q[1])).join(' · '):'No saved matches';
  function apply(mode){
@@ -2452,11 +2565,12 @@ $('sync').onclick=()=>{
   try{validateScore(x)}catch(err){return toast(err.message)}
   addHistory();piece=x;changed();seekScore(e.time);$('modal').close()
  }
- $('clearSync').onclick=()=>apply(0);$('delayOnly').onclick=()=>apply(1);$('addSync').onclick=()=>apply(2)
+ $('autoSync').onclick=alignRecording;$('clearSync').onclick=()=>apply(0);$('delayOnly').onclick=()=>apply(1);$('addSync').onclick=()=>apply(2)
 };
-async function localScore(f,progress){
+async function localScore(f,progress,bpm=90){
  setup();if(f.size>120*1024*1024)throw Error('Use a recording under 120 MB.');
- const buf=await ctx.decodeAudioData(await f.arrayBuffer());
+ let buf;
+ try{buf=await ctx.decodeAudioData(await f.arrayBuffer())}catch{throw Error('No decodable audio. Try WebM with Opus or MP4 with AAC, or export WAV audio.')}
  if(buf.duration>900||buf.duration<.75)throw Error('Choose a recording from 0.75 seconds to 15 minutes.');
  const data=buf.getChannelData(0),stride=Math.max(1,Math.floor(buf.sampleRate/9000)),sr=buf.sampleRate/stride,hop=Math.round(sr*.032),frame=new Float32Array(Math.ceil(sr*.054));
  let events=[],prev=-1,count=0,prior=null,energy=0;
@@ -2474,35 +2588,35 @@ async function localScore(f,progress){
   prior={time,duration:.09,pitch:m};events.push(prior)
  }
  if(!events.length)throw Error('Could not isolate single notes. Try a cleaner track.');
- let plan=planRiff(events.map(v=>v.pitch),90);
- let x=standardScore(f.name.replace(/\.[^.]+$/,''),events.map((n,i)=>({time:n.time,duration:n.duration,bar:1+Math.floor(n.time/2.667),evidence:'estimated',notes:[{string:plan[i].s+1,fret:plan[i].f,finger:plan[i].digit,tech:''}]})),buf.duration);
+ let plan=[];for(let j=0;j<events.length;j+=96){plan.push(...planRiff(events.slice(j,j+96).map(v=>v.pitch),bpm));await new Promise(r=>setTimeout(r,0));progress(100)}
+ let x=standardScore(f.name.replace(/\.[^.]+$/,''),events.map((n,i)=>({time:n.time,duration:n.duration,bar:1+Math.floor((n.time+.035)*bpm/240),evidence:'estimated',notes:[{string:plan[i].s+1,fret:plan[i].f,finger:plan[i].digit,tech:''}]})),buf.duration);
  for(let t=16;t<buf.duration;t+=16)x.score.sections.push({time:t,name:seconds(t)});
- x.score.tips=[{time:0,headline:'Local pitch draft',body:'Estimated single notes only. Bar lines assume 90 BPM. Compare with the recording and correct the tab before practicing.',chord:''}];
+ x.score.bpm=bpm;x.score.tips=[{time:0,headline:'Local pitch draft',body:'Estimated single notes only. Bar lines assume '+bpm+' BPM. Compare with the recording and correct the tab before practicing.',chord:''}];
  return x
 }
-function queueFiles(files){
+function queueFiles(files,recoveryKey){
  for(const f of files){
-  let box=element('div','','row'),message=element('span',f.name+' · queued'),job={file:f,element:box,status:message};box.append(message,action('Cancel',()=>{job.cancel=true;box.remove()}));$('jobs').prepend(box);pending.push(job)
+  let box=element('div','','row'),message=element('span',f.name+' · queued'),job={file:f,element:box,status:message};box.append(message,action('Cancel',()=>{job.cancel=true;forgetJob(job);box.remove()}));$('jobs').prepend(box);cacheJob(job,recoveryKey);pending.push(job)
  }
  pump()
 }
 
 // alphaTab decodes Guitar Pro files. HitoGuitar projects the selected six-string track into timed attacks.
-function readGP(bytes,fileName){
+function readGP(bytes,fileName,trackIndex){
  if(!globalThis.alphaTab)throw Error('The Guitar Pro reader is missing from this build.');
  const book=alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytes),tracks=[];
  for(const tr of book.tracks)for(const staff of tr.staves){
   if(staff.tuning?.length===6&&!staff.isPercussion)tracks.push({staff,title:tr.name||'Guitar'})
  }
  if(!tracks.length)throw Error('No six-string guitar track found.');
- let pick=0;
- if(tracks.length>1){
+ let pick=trackIndex??0;
+ if(tracks.length>1&&trackIndex==null){
   let choice=prompt('Choose a track number\n'+tracks.map((t,i)=>(i+1)+'. '+t.title).join('\n'),'1');
   if(choice==null)throw Error('Track selection canceled.');pick=Number(choice)-1
  }
  if(!tracks[pick])throw Error('Unknown track number.');
  const {staff,title}=tracks[pick],sections=[],collected=new Map();
- let now=0,bpm=book.tempo||120;
+ let now=0,bpm=book.tempo||120;const previous=new Map();
  for(let index=0;index<staff.bars.length;index++){
   const bar=staff.bars[index],master=bar.masterBar;
   let tempo=master.tempoAutomations?.[0]?.value;if(tempo>=20&&tempo<=400)bpm=tempo;
@@ -2517,7 +2631,19 @@ function readGP(bytes,fileName){
     const str=7-tone.string;
     if(str<1||str>6||tone.fret<0||tone.fret>36||event.notes.some(n=>n.string===str))continue;
     const tech=tone.isDead?'x':tone.isHarmonic?'harm':tone.hasBend?'b':tone.isHammerPullOrigin?'h/p':tone.vibrato?'~':tone.slideOutType?'/':'';
-    event.notes.push({string:str,fret:tone.fret,tech})
+    const curve=(tone.bendPoints?.length?tone.bendPoints:beat.whammyBarPoints)?.map(p=>[p.offset/60,p.value/2]);
+    const old=previous.get(str);
+    if(tone.isTieDestination&&old&&old.note.fret===tone.fret&&old.event.notes.length===1&&beat.notes.length===1){
+     const length=time+event.duration-old.event.time,ratio=(time-old.event.time)/length;
+     if(old.note.curve||curve?.length){
+      const prefix=old.note.curve||[[0,0],[1,0]];
+      old.note.curve=[...prefix.map(([u,p])=>[u*ratio,p]),...(curve||[[1,prefix.at(-1)[1]]]).map(([u,p])=>[ratio+u*(1-ratio),p])]
+     }
+     old.event.duration=length;continue
+    }
+    const note={string:str,fret:tone.isDead?0:tone.fret,tech:beat.tap&&!tech?'T':tech};
+    if(validCurve(curve)){note.curve=curve;if(!tone.bendPoints?.length)note.whammy=true}
+    event.notes.push(note);previous.set(str,{event,note})
    }
    if(event.notes.length)collected.set(time,event)
   }
@@ -2525,8 +2651,9 @@ function readGP(bytes,fileName){
  }
  const events=[...collected.values()].sort((a,b)=>a.time-b.time);
  if(!events.length)throw Error('No fretted notes in this track.');
+ resolveLinks(events);
  const x=standardScore(book.title||fileName,events,Math.max(now,events.at(-1).time+.1));
- x.artist=String(book.artist||title).slice(0,160);x.score.tuning=staff.tuning.map(nameOf);x.score.capo=staff.capo||0;
+ x.artist=String(book.artist||title).slice(0,160);x.score.tuning=staff.tuning.map(nameOf);x.score.capo=staff.capo||0;x.score.bpm=book.tempo||120;
  x.score.sections=sections.filter(s=>s.time<x.score.duration).slice(0,512);
  x.score.tips=[{time:0,headline:title,body:'♪ alphaTab.net · Guitar Pro import plays bars in written order. Check repeats, ornaments and tempo changes against your recording.',chord:''}];
  return validateScore(x)
@@ -2539,7 +2666,7 @@ async function pump(){
   let {file:f,status:statusNode}=job;const progress=v=>{if(job.cancel)throw Error('Canceled');statusNode.textContent=f.name+' · '+v+'%'};
   try{
    let score,media=false;progress(0);
-   if(/\.(gp[345x]?|guitarpro)$/i.test(f.name)){
+   if(/\.(gp[3-8x]?|guitarpro)$/i.test(f.name)){
     if(f.size>12582912)throw Error('Guitar Pro file is too large.');
     score=readGP(new Uint8Array(await f.arrayBuffer()),f.name);
    }else if(/\.(glessons?|json)$/i.test(f.name)){
@@ -2548,15 +2675,23 @@ async function pump(){
    }else{media=true;score=await localScore(f,progress)}
    if(job.cancel)continue;
    const stored=addScore(score);if(media)sources.set(stored,f);
-   statusNode.textContent=f.name+' · ready';job.element.replaceChildren(statusNode,action('Open',()=>openScore(stored)));shelf()
-  }catch(err){statusNode.textContent=f.name+' · '+err.message}
+   forgetJob(job);statusNode.textContent=f.name+' · ready';job.element.replaceChildren(statusNode,action('Open',()=>openScore(stored)));shelf()
+  }catch(err){if(!job.cancel){statusNode.textContent=f.name+' · '+err.message;job.element.replaceChildren(statusNode,action('Retry',()=>{job.element.remove();queueFiles([f],job.cacheId)}),action('Dismiss',()=>{forgetJob(job);job.element.remove()}))}}
  }
  working=false
 }
 $('openScores').onclick=()=>{showLibrary();if(!reading)$('lessonFiles').click()};
 $('lessonFiles').onchange=e=>{queueFiles([...e.target.files]);e.target.value=''};
+$('folderSelect').onclick=()=>$('folderFiles').click();
+$('folderFiles').onchange=e=>{
+ const files=[...e.target.files].filter(f=>/\.(gp[3-8x]?|guitarpro|glessons?)$/i.test(f.name));
+ e.target.value='';
+ if(!files.length)return toast('No supported tabs in this folder.');
+ if(files.length>20&&!confirm('Queue '+files.length+' tabs? Choose tracks for multi-track files as they open.'))return;
+ queueFiles(files)
+};
 document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();if(!$('modal').open&&e.dataTransfer.files.length){showLibrary();if(!reading)queueFiles([...e.dataTransfer.files])}});
+document.addEventListener('drop',e=>{e.preventDefault();if(!$('modal').open&&e.dataTransfer.files.length){if(!$('studio').hidden&&!$('generator').hidden){$('clipIn').files=e.dataTransfer.files;resetClip();return}showLibrary();if(!reading)queueFiles([...e.dataTransfer.files])}});
 $('theory').onclick=()=>showLibrary(true);
 const theory=[
  ['Notes & semitones','Play open high E, then frets 1 and 3. E to F moves one semitone. F to G moves two. Name each note before you play it.',0],
@@ -2581,6 +2716,12 @@ function downloadFile(blob,name){
 }
 
 /* inject:assistant */
+/* inject:studio */
+/* inject:rig */
+/* inject:tools */
+/* inject:analysis */
+/* inject:stage */
+/* inject:concert */
 let initial=0;try{const n=+localStorage.hitoResume;if(Number.isInteger(n)&&lessons[n])initial=n}catch{}
 loadLesson(initial);courseHome();
 </script></html>

@@ -1,1 +1,14 @@
-pauseScore();let c=document.createElement('canvas');c.width=640;c.height=360;let g=c.getContext('2d'),v=c.captureStream(25),recorder=new MediaRecorder(v),chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{attachSource(new File(chunks,'test.webm',{type:'video/webm'}));v.getTracks().forEach(t=>t.stop())};recorder.start();let i=0;let clock=setInterval(()=>{g.fillStyle='#2b2546';g.fillRect(0,0,640,360);g.fillStyle='white';g.font='32px Segoe UI';g.fillText('Sync check '+i,120,200);if(++i===10){clearInterval(clock);recorder.stop()}},19)
+pauseScore();tutorial(0);window.convertCheck={};
+const file=sources.get(scoreSource);
+(async()=>{try{
+const x=await localScore(file,()=>{},60),a=await audioFeatures(file);
+const pitches=x.score.events.map(e=>strings[e.notes[0].string-1]+e.notes[0].fret);
+window.convertCheck={notes:pitches,align:alignGuess(piece.score.events,a.onsets),coach:takeMetrics(piece.score,a,0).summary};
+const films=JSON.parse($('tutorialAssets').textContent);
+for(const f of films){
+ const b=new OfflineAudioContext(1,1,12000);
+ const a=await b.decodeAudioData(Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)).buffer);
+ window.convertCheck[f.title]=a.duration
+}
+}catch(e){window.convertCheck=e.stack}})();
+seekScore(4);return [piece.title,videoLayout,file.size]
